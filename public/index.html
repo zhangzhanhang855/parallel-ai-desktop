@@ -30695,5 +30695,6432 @@
        MODULE 05.2 END
        PARALLEL MODEL EXECUTION ENGINE
        ================================================================ -->
+    <!-- ================================================================
+       PARALLEL AI STUDIO V4
+       MODULE 07.1 — PROMPT LIBRARY
+       提示词模板中心 / 分类 / 检索 / 变量引擎
+       ================================================================ -->
+
+  <style>
+
+    /* ================================================================
+       01. 提示词中心基础布局
+       ================================================================ */
+
+    #page-library {
+      max-width: 1450px;
+    }
+
+    .pt-workspace {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      margin: 0 auto;
+      padding-bottom: 28px;
+    }
+
+    .pt-workspace button,
+    .pt-workspace input,
+    .pt-workspace textarea,
+    .pt-workspace select {
+      font-family: inherit;
+    }
+
+    .pt-muted {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .pt-inline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pt-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ================================================================
+       02. 顶部介绍区域
+       ================================================================ */
+
+    .pt-hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 25px;
+      border: 1px solid var(--border-accent);
+      border-radius: 22px;
+      background:
+        radial-gradient(
+          ellipse at 90% 10%,
+          var(--accent-soft-2),
+          transparent 55%
+        ),
+        radial-gradient(
+          ellipse at 5% 95%,
+          var(--accent-soft),
+          transparent 65%
+        ),
+        var(--bg-surface);
+    }
+
+    .pt-hero::after {
+      content: "";
+      position: absolute;
+      right: -58px;
+      top: -100px;
+      width: 265px;
+      height: 265px;
+      border-radius: 50%;
+      border: 1px solid var(--border-default);
+      box-shadow:
+        0 0 0 30px var(--accent-soft),
+        0 0 0 60px var(--accent-soft-2);
+      opacity: 0.25;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .pt-hero-title {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .pt-hero-icon {
+      width: 49px;
+      height: 49px;
+      flex: 0 0 49px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--accent-grad);
+      color: #fff;
+      font-size: 24px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .pt-hero h2 {
+      margin: 0;
+      font-size: clamp(19px, 3vw, 26px);
+      font-weight: 830;
+      letter-spacing: -0.04em;
+    }
+
+    .pt-hero-caption {
+      margin-top: 3px;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--accent-1);
+      font-weight: 700;
+    }
+
+    .pt-hero-description {
+      max-width: 650px;
+      margin: 14px 0 0;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .pt-hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ================================================================
+       03. 模板统计
+       ================================================================ */
+
+    .pt-stats {
+      display: grid;
+      grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+      );
+      gap: 11px;
+    }
+
+    .pt-stat {
+      min-width: 0;
+      padding: 15px 17px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      background: var(--bg-surface);
+    }
+
+    .pt-stat-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .pt-stat-icon {
+      color: var(--accent-1);
+      font-size: 16px;
+    }
+
+    .pt-stat-value {
+      margin-top: 7px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 24px;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+    }
+
+    .pt-stat-value.accent {
+      color: var(--accent-1);
+    }
+
+    .pt-stat-value.favorite {
+      color: var(--warning);
+    }
+
+    /* ================================================================
+       04. 搜索、排序、布局切换
+       ================================================================ */
+
+    .pt-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pt-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .pt-search {
+      min-height: 42px;
+      padding: 10px 38px;
+      font-size: 12.5px;
+      border-radius: 12px;
+    }
+
+    .pt-search-symbol {
+      position: absolute;
+      top: 50%;
+      left: 13px;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 17px;
+      pointer-events: none;
+    }
+
+    .pt-search-clear {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 17px;
+    }
+
+    .pt-search-clear:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-2);
+    }
+
+    .pt-sort {
+      flex: 0 1 145px;
+      width: 145px;
+      min-height: 40px;
+      font-size: 12px;
+    }
+
+    .pt-view-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+    }
+
+    .pt-view-button {
+      min-height: 30px;
+      padding: 6px 11px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 650;
+    }
+
+    .pt-view-button.active {
+      color: var(--accent-1);
+      border-color: var(--border-accent);
+      background: var(--accent-soft);
+    }
+
+    /* ================================================================
+       05. 分类导航
+       ================================================================ */
+
+    .pt-categories {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .pt-category {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      min-height: 35px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      transition:
+        color 0.15s ease,
+        background 0.15s ease,
+        border-color 0.15s ease;
+    }
+
+    .pt-category:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-surface-2);
+    }
+
+    .pt-category.active {
+      color: var(--accent-1);
+      background: var(--accent-soft);
+      border-color: var(--border-accent);
+    }
+
+    .pt-category-count {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 20px;
+      min-height: 19px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      background: var(--bg-input);
+      color: inherit;
+    }
+
+    .pt-results-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pt-results-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    /* ================================================================
+       06. 模板卡片网格
+       ================================================================ */
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(290px, 100%), 1fr)
+      );
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .pt-card {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 17px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s var(--ease-out);
+    }
+
+    .pt-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .pt-card-art {
+      position: relative;
+      height: 102px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      isolation: isolate;
+      overflow: hidden;
+      background: var(--bg-surface-2);
+    }
+
+    .pt-card-art::before {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      top: -55px;
+      right: -25px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 18px rgba(255, 255, 255, 0.055),
+        0 0 0 36px rgba(255, 255, 255, 0.035);
+      z-index: -1;
+    }
+
+    .pt-card-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.12),
+          transparent 60%
+        );
+      z-index: -1;
+    }
+
+    .pt-card-symbol {
+      font-size: 35px;
+      font-weight: 800;
+      color: white;
+      line-height: 1;
+      text-shadow: 0 3px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .pt-card-kind {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      color: white;
+      background: rgba(0, 0, 0, 0.26);
+      backdrop-filter: blur(8px);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .pt-favorite {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      color: white;
+      font-size: 18px;
+      transition:
+        transform 0.15s ease,
+        background 0.15s ease;
+    }
+
+    .pt-favorite:hover {
+      transform: scale(1.08);
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .pt-favorite.active {
+      color: #fde047;
+      background: rgba(113, 63, 18, 0.75);
+    }
+
+    .pt-card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px;
+    }
+
+    .pt-card-title {
+      margin: 0;
+      overflow-wrap: anywhere;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 780;
+    }
+
+    .pt-card-description {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      min-height: 38px;
+      margin: 0;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      line-height: 1.65;
+    }
+
+    .pt-card-tags {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pt-tag {
+      display: inline-flex;
+      padding: 4px 8px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 10px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .pt-card-snippet {
+      min-height: 67px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      padding: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .pt-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .pt-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 11px 15px 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .pt-card-actions .btn {
+      flex: 1;
+    }
+
+    /* ================================================================
+       07. 列表视图
+       ================================================================ */
+
+    .pt-grid[data-layout="list"] {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .pt-grid[data-layout="list"] .pt-card {
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .pt-grid[data-layout="list"] .pt-card-art {
+      width: 145px;
+      height: auto;
+      min-height: 135px;
+      flex: 0 0 145px;
+    }
+
+    .pt-grid[data-layout="list"] .pt-card-body {
+      min-width: 0;
+      padding: 15px 17px;
+    }
+
+    .pt-grid[data-layout="list"] .pt-card-description {
+      min-height: 0;
+    }
+
+    .pt-grid[data-layout="list"] .pt-card-snippet {
+      display: none;
+    }
+
+    .pt-grid[data-layout="list"] .pt-card-actions {
+      width: 125px;
+      flex: 0 0 125px;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      border-top: none;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .pt-grid[data-layout="list"] .pt-card-actions .btn {
+      flex: 0 0 auto;
+    }
+
+    /* ================================================================
+       08. 空状态
+       ================================================================ */
+
+    .pt-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      gap: 13px;
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px dashed var(--border-default);
+      border-radius: 18px;
+      background: var(--bg-surface);
+    }
+
+    .pt-empty-icon {
+      display: grid;
+      place-items: center;
+      width: 55px;
+      height: 55px;
+      border: 1px solid var(--border-accent);
+      border-radius: 18px;
+      background: var(--accent-soft);
+      color: var(--accent-1);
+      font-size: 23px;
+    }
+
+    .pt-empty h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .pt-empty p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* ================================================================
+       09. 模板预览弹窗
+       ================================================================ */
+
+    .pt-dialog {
+      width: min(980px, 94vw);
+      max-width: 94vw;
+      max-height: 92dvh;
+      padding: 0;
+      border-radius: 21px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .pt-dialog::backdrop {
+      background: var(--bg-overlay);
+      backdrop-filter: blur(7px);
+    }
+
+    .pt-dialog-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-height: 90dvh;
+    }
+
+    .pt-dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 17px 19px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .pt-dialog-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .pt-dialog-description {
+      margin-top: 5px;
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .pt-dialog-body {
+      min-height: 0;
+      overflow: auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns:
+        minmax(0, 0.85fr)
+        minmax(0, 1.15fr);
+      align-items: start;
+      gap: 16px;
+    }
+
+    .pt-dialog-column {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 14px;
+    }
+
+    .pt-dialog-panel {
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    .pt-dialog-panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--text-primary);
+    }
+
+    .pt-variable-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .pt-variable-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pt-variable-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 650;
+    }
+
+    .pt-variable-required {
+      color: var(--danger);
+    }
+
+    .pt-variable-input {
+      min-height: 40px;
+      resize: vertical;
+    }
+
+    .pt-variable-input.invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-bg);
+    }
+
+    .pt-final-prompt {
+      width: 100%;
+      min-height: 310px;
+      max-height: 55dvh;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.8;
+      resize: vertical;
+    }
+
+    .pt-template-original {
+      max-height: 230px;
+      margin: 10px 0 0;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      white-space: pre-wrap;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.75;
+    }
+
+    .pt-dialog-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      flex-shrink: 0;
+      padding: 14px 18px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .pt-dialog-target {
+      width: 165px;
+      max-width: 100%;
+      min-height: 37px;
+    }
+
+    .pt-preview-notice {
+      margin-top: 10px;
+      padding: 10px 12px;
+      color: var(--warning);
+      background: var(--warning-bg);
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    /* ================================================================
+       10. 移动端适配
+       ================================================================ */
+
+    @media (max-width: 850px) {
+
+      .pt-stats {
+        grid-template-columns: repeat(
+          2,
+          minmax(0, 1fr)
+        );
+      }
+
+      .pt-dialog-body {
+        grid-template-columns: 1fr;
+      }
+
+      .pt-final-prompt {
+        min-height: 200px;
+      }
+
+    }
+
+    @media (max-width: 650px) {
+
+      .pt-workspace {
+        gap: 13px;
+      }
+
+      .pt-hero {
+        padding: 17px;
+        border-radius: 17px;
+      }
+
+      .pt-hero-icon {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+        font-size: 20px;
+      }
+
+      .pt-hero-actions {
+        width: 100%;
+      }
+
+      .pt-hero-actions .btn {
+        flex: 1;
+      }
+
+      .pt-stat {
+        padding: 12px;
+      }
+
+      .pt-stat-value {
+        font-size: 20px;
+      }
+
+      .pt-search-wrap {
+        min-width: 100%;
+      }
+
+      .pt-search {
+        font-size: 16px;
+      }
+
+      .pt-sort {
+        flex: 1;
+      }
+
+      .pt-categories {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+
+      .pt-category {
+        flex-shrink: 0;
+      }
+
+      .pt-grid {
+        grid-template-columns: 1fr;
+        gap: 11px;
+      }
+
+      .pt-grid[data-layout="list"] .pt-card {
+        flex-direction: column;
+      }
+
+      .pt-grid[data-layout="list"] .pt-card-art {
+        width: 100%;
+        min-height: 60px;
+        flex-basis: 60px;
+      }
+
+      .pt-grid[data-layout="list"] .pt-card-symbol {
+        font-size: 23px;
+      }
+
+      .pt-grid[data-layout="list"] .pt-card-actions {
+        width: 100%;
+        flex: 0 0 auto;
+        flex-direction: row;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .pt-grid[data-layout="list"] .pt-card-actions .btn {
+        flex: 1;
+      }
+
+      .pt-dialog {
+        width: 96vw;
+        max-width: 96vw;
+        border-radius: 16px;
+      }
+
+      .pt-dialog-head {
+        padding: 13px;
+      }
+
+      .pt-dialog-title {
+        font-size: 15px;
+      }
+
+      .pt-dialog-body {
+        padding: 12px;
+        gap: 12px;
+      }
+
+      .pt-dialog-panel {
+        padding: 12px;
+      }
+
+      .pt-dialog-footer {
+        padding: 12px;
+      }
+
+      .pt-dialog-footer .pt-inline {
+        width: 100%;
+      }
+
+      .pt-dialog-footer .btn,
+      .pt-dialog-target {
+        flex: 1;
+      }
+
+      .pt-variable-input,
+      .pt-final-prompt {
+        font-size: 16px;
+      }
+
+    }
+
+  </style>
+
+  <!-- ================================================================
+       11. 模板中心主页面
+       ================================================================ -->
+
+  <template id="ptLibraryTemplate">
+
+    <div class="pt-workspace">
+
+      <!-- 标题 -->
+
+      <section class="pt-hero">
+
+        <div>
+
+          <div class="pt-hero-title">
+
+            <div class="pt-hero-icon">
+              ✦
+            </div>
+
+            <div>
+
+              <h2>提示词模板中心</h2>
+
+              <div class="pt-hero-caption">
+                PROMPT LIBRARY
+              </div>
+
+            </div>
+
+          </div>
+
+          <p class="pt-hero-description">
+            从精选模板中获取灵感，填写动态变量，
+            一键应用至 AI 对话、图片创作或五路并行工作台。
+          </p>
+
+        </div>
+
+        <div class="pt-hero-actions">
+
+          <button
+            id="ptImportButton"
+            type="button"
+            class="btn"
+            disabled>
+            导入
+          </button>
+
+          <button
+            id="ptExportButton"
+            type="button"
+            class="btn"
+            disabled>
+            导出
+          </button>
+
+          <button
+            id="ptCreateButton"
+            type="button"
+            class="btn btn-primary"
+            disabled>
+            ＋ 创建模板
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- 统计数据 -->
+
+      <section class="pt-stats">
+
+        <div class="pt-stat">
+
+          <div class="pt-stat-label">
+
+            全部模板
+
+            <span class="pt-stat-icon">
+              ▦
+            </span>
+
+          </div>
+
+          <div
+            id="ptTotalCount"
+            class="pt-stat-value accent">
+            0
+          </div>
+
+        </div>
+
+        <div class="pt-stat">
+
+          <div class="pt-stat-label">
+
+            精选内置
+
+            <span class="pt-stat-icon">
+              ✦
+            </span>
+
+          </div>
+
+          <div
+            id="ptBuiltinCount"
+            class="pt-stat-value">
+            0
+          </div>
+
+        </div>
+
+        <div class="pt-stat">
+
+          <div class="pt-stat-label">
+
+            我的模板
+
+            <span class="pt-stat-icon">
+              ▤
+            </span>
+
+          </div>
+
+          <div
+            id="ptPersonalCount"
+            class="pt-stat-value">
+            0
+          </div>
+
+        </div>
+
+        <div class="pt-stat">
+
+          <div class="pt-stat-label">
+
+            我的收藏
+
+            <span class="pt-stat-icon">
+              ★
+            </span>
+
+          </div>
+
+          <div
+            id="ptFavoriteCount"
+            class="pt-stat-value favorite">
+            0
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- 搜索和视图设置 -->
+
+      <div class="pt-toolbar">
+
+        <div class="pt-search-wrap">
+
+          <span
+            class="pt-search-symbol"
+            aria-hidden="true">
+            ⌕
+          </span>
+
+          <input
+            id="ptSearch"
+            class="input pt-search"
+            type="text"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="搜索模板名称、标签、描述或提示词…"
+            aria-label="搜索提示词模板">
+
+          <button
+            id="ptClearSearch"
+            class="pt-search-clear hidden"
+            type="button"
+            aria-label="清空搜索">
+            ×
+          </button>
+
+        </div>
+
+        <select
+          id="ptSort"
+          class="select pt-sort"
+          aria-label="模板排序">
+
+          <option value="default">
+            默认排序
+          </option>
+
+          <option value="name">
+            名称排序
+          </option>
+
+          <option value="recent">
+            最近创建
+          </option>
+
+          <option value="usage">
+            使用次数
+          </option>
+
+          <option value="favorite">
+            收藏优先
+          </option>
+
+        </select>
+
+        <div class="pt-view-switch">
+
+          <button
+            type="button"
+            class="pt-view-button active"
+            data-pt-layout="grid">
+            ▦ 卡片
+          </button>
+
+          <button
+            type="button"
+            class="pt-view-button"
+            data-pt-layout="list">
+            ☰ 列表
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- 分类 -->
+
+      <nav
+        id="ptCategories"
+        class="pt-categories"
+        aria-label="提示词分类">
+      </nav>
+
+      <!-- 结果统计 -->
+
+      <div class="pt-results-heading">
+
+        <div class="pt-results-title">
+
+          <span id="ptCategoryTitle">
+            全部模板
+          </span>
+
+          <span
+            id="ptMatchedCount"
+            class="chip">
+            0
+          </span>
+
+        </div>
+
+        <div
+          id="ptStorageStatus"
+          class="pt-muted"
+          role="status">
+          当前收藏仅保存在本次页面会话中
+        </div>
+
+      </div>
+
+      <!-- 模板卡片 -->
+
+      <section
+        id="ptGrid"
+        class="pt-grid"
+        data-layout="grid">
+      </section>
+
+      <!-- 无匹配结果 -->
+
+      <section
+        id="ptEmpty"
+        class="pt-empty hidden">
+
+        <div class="pt-empty-icon">
+          ◇
+        </div>
+
+        <h3 id="ptEmptyTitle">
+          没有找到模板
+        </h3>
+
+        <p id="ptEmptyDescription">
+          尝试修改搜索关键词或选择其他分类。
+        </p>
+
+        <button
+          id="ptResetFilters"
+          type="button"
+          class="btn btn-sm">
+          查看全部模板
+        </button>
+
+      </section>
+
+      <!-- 预览与变量填写弹窗 -->
+
+      <dialog
+        id="ptPreviewDialog"
+        class="pt-dialog">
+
+        <div class="pt-dialog-container">
+
+          <header class="pt-dialog-head">
+
+            <div>
+
+              <h3
+                id="ptPreviewTitle"
+                class="pt-dialog-title">
+                模板详情
+              </h3>
+
+              <div
+                id="ptPreviewDescription"
+                class="pt-dialog-description">
+              </div>
+
+            </div>
+
+            <div class="pt-inline">
+
+              <button
+                id="ptPreviewFavorite"
+                type="button"
+                class="btn btn-sm">
+                ☆ 收藏
+              </button>
+
+              <button
+                id="ptPreviewClose"
+                type="button"
+                class="btn btn-sm">
+                ✕
+              </button>
+
+            </div>
+
+          </header>
+
+          <div class="pt-dialog-body">
+
+            <!-- 左侧：动态变量 -->
+
+            <div class="pt-dialog-column">
+
+              <section class="pt-dialog-panel">
+
+                <div class="pt-dialog-panel-title">
+
+                  <span>
+                    ① 填写模板变量
+                  </span>
+
+                  <span
+                    id="ptVariableCount"
+                    class="chip chip-accent">
+                    0
+                  </span>
+
+                </div>
+
+                <div
+                  id="ptVariableList"
+                  class="pt-variable-list">
+                </div>
+
+                <div
+                  class="pt-inline"
+                  style="margin-top:14px">
+
+                  <button
+                    id="ptRestoreDefaults"
+                    type="button"
+                    class="btn btn-sm">
+                    恢复默认值
+                  </button>
+
+                  <button
+                    id="ptClearVariables"
+                    type="button"
+                    class="btn btn-sm">
+                    清空变量
+                  </button>
+
+                </div>
+
+              </section>
+
+              <section class="pt-dialog-panel">
+
+                <details>
+
+                  <summary
+                    style="
+                      cursor:pointer;
+                      font-size:12px;
+                      font-weight:700;
+                    ">
+                    查看原始模板
+                  </summary>
+
+                  <pre
+                    id="ptOriginalPrompt"
+                    class="pt-template-original"></pre>
+
+                </details>
+
+              </section>
+
+            </div>
+
+            <!-- 右侧：最终提示词 -->
+
+            <div class="pt-dialog-column">
+
+              <section class="pt-dialog-panel">
+
+                <div class="pt-dialog-panel-title">
+
+                  <span>
+                    ② 最终提示词
+                  </span>
+
+                  <span
+                    id="ptFinalCount"
+                    class="chip">
+                    0 字
+                  </span>
+
+                </div>
+
+                <textarea
+                  id="ptFinalPrompt"
+                  class="textarea pt-final-prompt"
+                  rows="13"
+                  maxlength="100000"
+                  aria-label="最终提示词"></textarea>
+
+                <div
+                  id="ptPreviewNotice"
+                  class="pt-preview-notice hidden">
+                </div>
+
+                <div
+                  class="pt-between"
+                  style="margin-top:11px">
+
+                  <span class="pt-muted">
+                    最终提示词支持手动编辑
+                  </span>
+
+                  <button
+                    id="ptRebuildPrompt"
+                    type="button"
+                    class="btn btn-sm">
+                    重新生成
+                  </button>
+
+                </div>
+
+              </section>
+
+              <section class="pt-dialog-panel">
+
+                <div class="pt-dialog-panel-title">
+                  模板信息
+                </div>
+
+                <div
+                  id="ptPreviewTags"
+                  class="pt-inline">
+                </div>
+
+                <div
+                  id="ptPreviewMeta"
+                  class="pt-muted"
+                  style="margin-top:10px">
+                </div>
+
+              </section>
+
+            </div>
+
+          </div>
+
+          <!-- 弹窗底部操作栏 -->
+
+          <footer class="pt-dialog-footer">
+
+            <div class="pt-inline">
+
+              <span class="pt-muted">
+                应用到
+              </span>
+
+              <select
+                id="ptTarget"
+                class="select pt-dialog-target">
+
+                <option value="chat">
+                  AI 对话
+                </option>
+
+                <option value="image">
+                  AI 绘图
+                </option>
+
+                <option value="parallel">
+                  五路并行
+                </option>
+
+              </select>
+
+            </div>
+
+            <div class="pt-inline">
+
+              <button
+                id="ptCopyFinal"
+                type="button"
+                class="btn">
+                复制提示词
+              </button>
+
+              <button
+                id="ptApplyFinal"
+                type="button"
+                class="btn btn-primary">
+                应用模板 →
+              </button>
+
+            </div>
+
+          </footer>
+
+        </div>
+
+      </dialog>
+
+      <!-- 预留第7.2段个人模板管理模块 -->
+
+      <div id="ptManagementMount"></div>
+
+    </div>
+
+  </template>
+
+  <script>
+    (() => {
+
+      "use strict";
+
+      /* ================================================================
+         12. 基础依赖
+         ================================================================ */
+
+      const studio = window.ParallelStudio;
+
+      const ai = window.ParallelAI;
+
+      if (!studio || !ai) {
+
+        console.error(
+          "第7.1段加载失败，请检查第2段和第3段。"
+        );
+
+        return;
+
+      }
+
+      /* ================================================================
+         13. 分类与默认设置
+         ================================================================ */
+
+      const CATEGORIES = [
+
+        {
+          id: "all",
+          label: "全部模板",
+          icon: "▦"
+        },
+
+        {
+          id: "chat",
+          label: "AI 对话",
+          icon: "▤"
+        },
+
+        {
+          id: "image",
+          label: "AI 绘图",
+          icon: "▧"
+        },
+
+        {
+          id: "parallel",
+          label: "五路并行",
+          icon: "⇄"
+        },
+
+        {
+          id: "favorite",
+          label: "我的收藏",
+          icon: "★"
+        },
+
+        {
+          id: "personal",
+          label: "我的模板",
+          icon: "◎"
+        }
+
+      ];
+
+      const CATEGORY_NAMES = {
+
+        chat: "AI 对话",
+
+        image: "AI 绘图",
+
+        parallel: "五路并行"
+
+      };
+
+      const GRADIENTS = [
+
+        "linear-gradient(135deg,#0369a1,#4f46e5)",
+
+        "linear-gradient(135deg,#7c3aed,#db2777)",
+
+        "linear-gradient(135deg,#0f766e,#0284c7)",
+
+        "linear-gradient(135deg,#b45309,#dc2626)",
+
+        "linear-gradient(135deg,#4338ca,#0e7490)",
+
+        "linear-gradient(135deg,#be185d,#9333ea)",
+
+        "linear-gradient(135deg,#047857,#15803d)",
+
+        "linear-gradient(135deg,#334155,#0f172a)",
+
+        "linear-gradient(135deg,#2563eb,#7c3aed)",
+
+        "linear-gradient(135deg,#c2410c,#a21caf)"
+
+      ];
+
+      /* ================================================================
+         14. 内置对话模板
+         变量格式：
+         {{变量名称}}
+         {{变量名称|默认值}}
+         ================================================================ */
+
+      const CHAT_TEMPLATES = [
+
+        {
+
+          id: "builtin-chat-code",
+
+          title: "智能代码开发",
+
+          icon: "⌘",
+
+          description:
+            "根据功能需求生成结构清晰、可维护的程序代码。",
+
+          tags: [
+            "编程",
+            "开发",
+            "代码生成"
+          ],
+
+          content: [
+
+            "请作为一名经验丰富的软件工程师，帮助我完成以下开发任务。",
+
+            "",
+
+            "开发语言：{{编程语言|JavaScript}}",
+
+            "运行环境：{{运行环境|Node.js}}",
+
+            "功能需求：{{功能需求}}",
+
+            "额外要求：{{额外要求|结构清晰，便于维护}}",
+
+            "",
+
+            "请按照以下结构回答：",
+
+            "1. 需求分析与实现思路。",
+
+            "2. 完整且可运行的代码。",
+
+            "3. 关键代码说明。",
+
+            "4. 运行方法与测试示例。",
+
+            "5. 常见异常及处理方法。",
+
+            "",
+
+            "请明确说明依赖版本和必要的环境配置。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-debug",
+
+          title: "代码问题分析",
+
+          icon: "⚙",
+
+          description:
+            "分析程序错误和异常，并给出针对性的修复方案。",
+
+          tags: [
+            "编程",
+            "调试",
+            "错误分析"
+          ],
+
+          content: [
+
+            "请作为资深开发工程师，协助我分析程序运行错误。",
+
+            "",
+
+            "编程语言：{{编程语言|JavaScript}}",
+
+            "运行环境：{{运行环境}}",
+
+            "预期结果：{{预期结果}}",
+
+            "实际情况：{{实际情况}}",
+
+            "",
+
+            "报错信息：",
+
+            "{{报错信息}}",
+
+            "",
+
+            "相关代码：",
+
+            "{{相关代码}}",
+
+            "",
+
+            "请说明可能的原因、判断依据、修复方案和验证方法。",
+
+            "请尽量保留原有项目结构，避免无关改动。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-writing",
+
+          title: "专业文章润色",
+
+          icon: "✎",
+
+          description:
+            "优化文章结构、语句表达和阅读体验。",
+
+          tags: [
+            "写作",
+            "润色",
+            "中文"
+          ],
+
+          content: [
+
+            "请作为专业文字编辑，润色以下内容。",
+
+            "",
+
+            "目标读者：{{目标读者|普通读者}}",
+
+            "语言风格：{{语言风格|自然、专业、清晰}}",
+
+            "篇幅要求：{{篇幅要求|保持原文长度附近}}",
+
+            "",
+
+            "原始内容：",
+
+            "{{原始内容}}",
+
+            "",
+
+            "要求：",
+
+            "1. 不改变原始事实和核心观点。",
+
+            "2. 优化重复、冗长和不自然的表达。",
+
+            "3. 增强段落之间的逻辑连贯性。",
+
+            "4. 给出润色后的完整版本。",
+
+            "5. 简要说明主要修改内容。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-translate",
+
+          title: "专业多语言翻译",
+
+          icon: "A文",
+
+          description:
+            "提供自然流畅、符合目标语言习惯的翻译。",
+
+          tags: [
+            "翻译",
+            "语言",
+            "国际化"
+          ],
+
+          content: [
+
+            "请将以下内容翻译为{{目标语言|英语}}。",
+
+            "",
+
+            "翻译场景：{{使用场景|日常交流}}",
+
+            "语气要求：{{语气|准确自然}}",
+
+            "",
+
+            "原文：",
+
+            "{{原文}}",
+
+            "",
+
+            "请准确保留原文意思、专有名词和段落结构。",
+
+            "对于具有多种含义的重要表达，可以在译文后简要说明。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-summary",
+
+          title: "长文结构化总结",
+
+          icon: "▤",
+
+          description:
+            "快速提取长文核心观点、关键事实与行动事项。",
+
+          tags: [
+            "总结",
+            "阅读",
+            "办公"
+          ],
+
+          content: [
+
+            "请对下面的材料进行结构化总结。",
+
+            "",
+
+            "目标长度：{{目标字数|500}}字左右。",
+
+            "",
+
+            "材料：",
+
+            "{{待总结内容}}",
+
+            "",
+
+            "输出结构：",
+
+            "一、核心结论。",
+
+            "二、主要观点与论据。",
+
+            "三、关键数据。",
+
+            "四、值得关注的问题。",
+
+            "五、后续行动建议。",
+
+            "",
+
+            "请区分原文事实与推测，不添加材料中没有的数据。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-teacher",
+
+          title: "知识讲解老师",
+
+          icon: "◇",
+
+          description:
+            "把复杂知识拆分成适合初学者理解的内容。",
+
+          tags: [
+            "学习",
+            "教育",
+            "知识"
+          ],
+
+          content: [
+
+            "请作为一位善于讲解复杂知识的老师。",
+
+            "",
+
+            "学习主题：{{学习主题}}",
+
+            "当前水平：{{当前水平|零基础}}",
+
+            "学习目的：{{学习目的|理解基本原理}}",
+
+            "",
+
+            "请按照以下顺序教学：",
+
+            "1. 用一句话解释核心概念。",
+
+            "2. 使用生活中的例子进行类比。",
+
+            "3. 逐步深入关键原理。",
+
+            "4. 介绍常见误区。",
+
+            "5. 给出三道练习题以及参考答案。",
+
+            "6. 推荐下一步学习方向。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-study-plan",
+
+          title: "个性化学习计划",
+
+          icon: "◷",
+
+          description:
+            "根据目标和可用时间制定分阶段学习计划。",
+
+          tags: [
+            "计划",
+            "学习",
+            "效率"
+          ],
+
+          content: [
+
+            "请为我制定一份可执行的学习计划。",
+
+            "",
+
+            "学习内容：{{学习内容}}",
+
+            "现有基础：{{现有基础|初学者}}",
+
+            "目标水平：{{目标水平}}",
+
+            "计划周期：{{计划周期|30天}}",
+
+            "每日学习时间：{{每日时间|1小时}}",
+
+            "",
+
+            "请按阶段安排学习内容、实践任务和阶段性测试。",
+
+            "请以Markdown表格输出，并包含进度落后时的调整建议。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-business",
+
+          title: "商业方案策划",
+
+          icon: "◆",
+
+          description:
+            "分析市场定位、产品价值、成本与商业模式。",
+
+          tags: [
+            "商业",
+            "创业",
+            "市场"
+          ],
+
+          content: [
+
+            "请作为专业商业分析顾问，分析以下项目。",
+
+            "",
+
+            "项目名称：{{项目名称}}",
+
+            "产品描述：{{产品描述}}",
+
+            "目标客户：{{目标客户}}",
+
+            "启动预算：{{启动预算|尚未确定}}",
+
+            "目标市场：{{目标市场|中国市场}}",
+
+            "",
+
+            "请分析：",
+
+            "1. 项目的核心价值。",
+
+            "2. 目标用户和实际需求。",
+
+            "3. 商业模式及主要成本。",
+
+            "4. 市场竞争和差异化。",
+
+            "5. 风险与验证方法。",
+
+            "6. 可执行的90天启动计划。",
+
+            "",
+
+            "涉及市场数据时，不要编造未经验证的数字。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-prd",
+
+          title: "产品需求文档 PRD",
+
+          icon: "▥",
+
+          description:
+            "将产品想法整理为结构完整的需求文档。",
+
+          tags: [
+            "产品",
+            "PRD",
+            "需求分析"
+          ],
+
+          content: [
+
+            "请作为一位资深产品经理，为以下产品编写PRD。",
+
+            "",
+
+            "产品名称：{{产品名称}}",
+
+            "产品定位：{{产品定位}}",
+
+            "目标用户：{{目标用户}}",
+
+            "主要功能：{{主要功能}}",
+
+            "",
+
+            "请包含：",
+
+            "- 产品背景。",
+
+            "- 需求目标。",
+
+            "- 用户场景。",
+
+            "- 功能模块。",
+
+            "- 页面交互。",
+
+            "- 数据需求。",
+
+            "- 权限和异常处理。",
+
+            "- 功能优先级。",
+
+            "- 可量化验收标准。",
+
+            "",
+
+            "使用清晰的Markdown结构输出。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-resume",
+
+          title: "简历优化助手",
+
+          icon: "◎",
+
+          description:
+            "针对目标岗位优化简历内容和项目经历。",
+
+          tags: [
+            "求职",
+            "简历",
+            "职业"
+          ],
+
+          content: [
+
+            "请从招聘经理的视角帮助我优化简历。",
+
+            "",
+
+            "目标岗位：{{目标岗位}}",
+
+            "岗位要求：{{岗位要求}}",
+
+            "工作年限：{{工作年限}}",
+
+            "",
+
+            "原始简历内容：",
+
+            "{{简历内容}}",
+
+            "",
+
+            "请分析岗位匹配度，优化项目经历和能力描述。",
+
+            "请勿虚构我的工作经历、学历或业绩数字。",
+
+            "请指出需要由我补充的真实信息。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-email",
+
+          title: "商务邮件撰写",
+
+          icon: "✉",
+
+          description:
+            "生成结构清晰、语气自然的商务邮件。",
+
+          tags: [
+            "邮件",
+            "办公",
+            "沟通"
+          ],
+
+          content: [
+
+            "请根据以下信息撰写一封商务邮件。",
+
+            "",
+
+            "目标语言：{{语言|中文}}",
+
+            "收件人身份：{{收件人身份}}",
+
+            "邮件目的：{{邮件目的}}",
+
+            "主要内容：{{主要内容}}",
+
+            "语气：{{语气|专业、礼貌、简洁}}",
+
+            "",
+
+            "请提供邮件主题、正文、结束语。",
+
+            "如果需要补充信息，请使用清晰的占位标记。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-chat-data",
+
+          title: "数据分析报告",
+
+          icon: "▧",
+
+          description:
+            "从数据中提取趋势、异常情况与业务建议。",
+
+          tags: [
+            "数据",
+            "报告",
+            "分析"
+          ],
+
+          content: [
+
+            "请作为一名数据分析师，分析以下数据。",
+
+            "",
+
+            "业务背景：{{业务背景}}",
+
+            "分析目标：{{分析目标}}",
+
+            "",
+
+            "原始数据：",
+
+            "{{原始数据}}",
+
+            "",
+
+            "请依次进行：",
+
+            "1. 数据质量检查。",
+
+            "2. 主要统计指标计算。",
+
+            "3. 趋势与异常分析。",
+
+            "4. 可能的原因与替代解释。",
+
+            "5. 可执行的业务建议。",
+
+            "",
+
+            "请明确说明计算过程、数据限制和结论的不确定性。"
+
+          ].join("\n")
+
+        }
+
+      ];
+
+      /* ================================================================
+         15. 内置绘图模板
+         ================================================================ */
+
+      const IMAGE_TEMPLATES = [
+
+        {
+
+          id: "builtin-image-cinematic",
+
+          title: "电影级场景",
+
+          icon: "◫",
+
+          description:
+            "打造具有空间纵深与电影叙事感的原创画面。",
+
+          tags: [
+            "电影",
+            "场景",
+            "光影"
+          ],
+
+          content: [
+
+            "{{画面主体}}，位于{{环境场景}}，",
+
+            "{{时间|黄昏}}时分，",
+
+            "{{天气|薄雾与柔和云层}}，",
+
+            "采用{{镜头构图|广角全景构图}}，",
+
+            "{{主色调|冷暖对比色调}}，",
+
+            "电影级光影设计，真实的空间纵深，",
+
+            "丰富环境细节，精致材质，空气透视，",
+
+            "具有强烈叙事感与沉浸感的原创视觉画面。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-landscape",
+
+          title: "写实风景摄影",
+
+          icon: "山",
+
+          description:
+            "自然地貌、光线与真实摄影的结合。",
+
+          tags: [
+            "风景",
+            "自然",
+            "摄影"
+          ],
+
+          content: [
+
+            "一幅专业自然风景摄影作品，",
+
+            "主体为{{风景主体|绵延的雪山与湖泊}}，",
+
+            "周围环境：{{周围环境|高山草甸与针叶林}}，",
+
+            "拍摄时间：{{拍摄时间|清晨日出}}，",
+
+            "天气：{{天气|晴朗，远处有薄雾}}，",
+
+            "自然光线，远近景层次清晰，",
+
+            "真实地貌纹理，细腻的自然色彩，",
+
+            "专业摄影构图，避免过度锐化。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-anime",
+
+          title: "原创动漫插画",
+
+          icon: "✿",
+
+          description:
+            "精美的原创动漫人物与氛围场景设计。",
+
+          tags: [
+            "动漫",
+            "插画",
+            "原创"
+          ],
+
+          content: [
+
+            "原创动漫插画，",
+
+            "角色设定：{{角色设定}}，",
+
+            "服装设计：{{服装|精致的现代休闲服装}}，",
+
+            "动作与神态：{{动作神态|自然微笑望向远方}}，",
+
+            "场景：{{场景|春日的城市街道}}，",
+
+            "整体色调：{{色调|明亮温暖}}，",
+
+            "流畅干净的手绘线稿，细腻的赛璐璐上色，",
+
+            "柔和环境光，富有层次的背景和精致细节。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-product",
+
+          title: "高端商业产品摄影",
+
+          icon: "◇",
+
+          description:
+            "适合电商、品牌展示与商业产品主图。",
+
+          tags: [
+            "摄影",
+            "产品",
+            "电商"
+          ],
+
+          content: [
+
+            "专业高端商业产品摄影，",
+
+            "产品：{{产品名称}}，",
+
+            "产品外观：{{外观描述}}，",
+
+            "主要材质：{{产品材质|磨砂金属与玻璃}}，",
+
+            "背景：{{背景|干净的浅灰色渐变背景}}，",
+
+            "构图：{{构图|主体居中，三分之四侧面视角}}，",
+
+            "专业摄影棚柔光照明，真实材质反射，",
+
+            "精确产品轮廓，干净背景，",
+
+            "突出产品核心设计，不添加无关文字。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-future",
+
+          title: "未来科技城市",
+
+          icon: "⌁",
+
+          description:
+            "宏大的未来城市与科技建筑概念设计。",
+
+          tags: [
+            "未来",
+            "科幻",
+            "城市"
+          ],
+
+          content: [
+
+            "一座{{城市设定|漂浮于云海之上的未来城市}}，",
+
+            "核心地标：{{核心地标|巨大的环形能源塔}}，",
+
+            "建筑风格：{{建筑风格|未来主义与流线型金属建筑}}，",
+
+            "交通系统：{{交通系统|悬浮列车与空中航道}}，",
+
+            "时间：{{时间|蓝调时刻}}，",
+
+            "宏大的空间尺度，多层次建筑群，",
+
+            "丰富科技细节，体积光与空气透视，",
+
+            "令人震撼的原创科幻概念艺术。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-ink",
+
+          title: "东方水墨意境",
+
+          icon: "墨",
+
+          description:
+            "山水、留白、笔墨和传统东方美学。",
+
+          tags: [
+            "水墨",
+            "东方",
+            "传统"
+          ],
+
+          content: [
+
+            "东方传统水墨画，",
+
+            "画面主体：{{画面主体|远山与江上孤舟}}，",
+
+            "季节：{{季节|深秋}}，",
+
+            "环境细节：{{环境细节|山间云雾，岸边松树}}，",
+
+            "意境：{{意境|宁静悠远}}，",
+
+            "墨色由浓到淡，细腻宣纸纹理，",
+
+            "富有节奏的毛笔笔触，疏密有致，",
+
+            "大量留白，简洁构图，诗意东方美学。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-clay",
+
+          title: "3D 黏土艺术",
+
+          icon: "●",
+
+          description:
+            "温暖圆润的立体黏土与微缩世界。",
+
+          tags: [
+            "3D",
+            "黏土",
+            "可爱"
+          ],
+
+          content: [
+
+            "原创3D黏土艺术作品，",
+
+            "主体：{{主体}}，",
+
+            "场景：{{场景|精致的微缩花园}}，",
+
+            "颜色：{{配色|柔和明亮的马卡龙配色}}，",
+
+            "圆润简洁的造型，真实手工黏土质感，",
+
+            "自然细微的手工纹理，柔和棚拍光照，",
+
+            "可爱、温暖、治愈，精致的立体模型风格。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-architecture",
+
+          title: "现代建筑空间",
+
+          icon: "▥",
+
+          description:
+            "适合室内设计、建筑外观和空间可视化。",
+
+          tags: [
+            "建筑",
+            "室内",
+            "空间"
+          ],
+
+          content: [
+
+            "专业建筑空间可视化，",
+
+            "建筑类型：{{建筑类型|现代湖畔住宅}}，",
+
+            "设计风格：{{设计风格|北欧极简主义}}，",
+
+            "主要材料：{{材料|原木、天然石材和玻璃}}，",
+
+            "空间布局：{{布局|开放式客厅与大面积落地窗}}，",
+
+            "照明：{{照明|清晨自然光}}，",
+
+            "准确的建筑透视，合理的空间尺度，",
+
+            "真实材质细节，柔和全局光照，专业建筑摄影。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-poster",
+
+          title: "电商宣传海报",
+
+          icon: "Aa",
+
+          description:
+            "有明确视觉层级的品牌宣传与电商海报。",
+
+          tags: [
+            "海报",
+            "广告",
+            "设计"
+          ],
+
+          content: [
+
+            "现代商业宣传海报设计，",
+
+            "宣传主题：{{宣传主题}}，",
+
+            "核心商品：{{商品名称}}，",
+
+            "主标题：{{海报标题}}，",
+
+            "品牌配色：{{配色|黑金高级配色}}，",
+
+            "视觉风格：{{视觉风格|现代简约}}，",
+
+            "突出主体，文字信息分层，构图具有视觉冲击力，",
+
+            "保留合理排版空间，避免多余装饰，",
+
+            "适用于{{使用场景|电商活动页面}}。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-game",
+
+          title: "原创游戏概念设计",
+
+          icon: "✧",
+
+          description:
+            "原创游戏世界观、角色、场景和概念美术。",
+
+          tags: [
+            "游戏",
+            "概念设计",
+            "美术"
+          ],
+
+          content: [
+
+            "原创游戏概念艺术，",
+
+            "游戏类型：{{游戏类型|开放世界冒险}}，",
+
+            "世界观：{{世界观}}，",
+
+            "设计主体：{{设计主体}}，",
+
+            "环境：{{环境}}，",
+
+            "美术方向：{{美术方向|风格化半写实}}，",
+
+            "镜头：{{镜头|广角环境概念图}}，",
+
+            "清晰的视觉层次，可辨识的轮廓设计，",
+
+            "富有想象力的原创造型，完整的环境叙事。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-logo",
+
+          title: "极简品牌 Logo",
+
+          icon: "◈",
+
+          description:
+            "为品牌、网站或应用设计清晰的视觉标识。",
+
+          tags: [
+            "Logo",
+            "品牌",
+            "极简"
+          ],
+
+          content: [
+
+            "原创品牌Logo设计，",
+
+            "品牌名称：{{品牌名称}}，",
+
+            "行业：{{所属行业}}，",
+
+            "品牌理念：{{品牌理念}}，",
+
+            "设计元素：{{设计元素|简洁几何图形}}，",
+
+            "主要颜色：{{颜色|深蓝与白色}}，",
+
+            "现代极简平面设计，轮廓清晰，",
+
+            "具有辨识度，可适应小尺寸展示，",
+
+            "纯净背景，不使用实体样机或复杂场景。"
+
+          ].join("")
+
+        },
+
+        {
+
+          id: "builtin-image-wallpaper",
+
+          title: "高级手机壁纸",
+
+          icon: "▯",
+
+          description:
+            "适合竖屏手机与锁屏界面的壁纸构图。",
+
+          tags: [
+            "壁纸",
+            "手机",
+            "竖屏"
+          ],
+
+          content: [
+
+            "一张精致的竖屏艺术壁纸，",
+
+            "画面主题：{{画面主题}}，",
+
+            "视觉风格：{{视觉风格|梦幻自然风景}}，",
+
+            "主要颜色：{{主色调|蓝紫色渐变}}，",
+
+            "环境氛围：{{氛围|宁静、深邃、柔和}}，",
+
+            "主体位于画面中下部，顶部保留干净空间，",
+
+            "适合手机锁屏与时间显示，",
+
+            "9:16竖向构图，无文字，无水印。"
+
+          ].join("")
+
+        }
+
+      ];
+
+      /* ================================================================
+         16. 内置并行评测模板
+         ================================================================ */
+
+      const PARALLEL_TEMPLATES = [
+
+        {
+
+          id: "builtin-parallel-decision",
+
+          title: "多角度决策分析",
+
+          icon: "⇄",
+
+          description:
+            "让多个模型从不同维度评估同一项决策。",
+
+          tags: [
+            "决策",
+            "并行",
+            "分析"
+          ],
+
+          content: [
+
+            "请独立分析以下决策问题。",
+
+            "",
+
+            "决策主题：{{决策主题}}",
+
+            "背景信息：{{背景信息}}",
+
+            "备选方案：{{备选方案}}",
+
+            "主要限制：{{主要限制|预算和时间有限}}",
+
+            "",
+
+            "请按照统一结构输出：",
+
+            "1. 问题的本质。",
+
+            "2. 各方案的优缺点。",
+
+            "3. 短期成本与长期收益。",
+
+            "4. 潜在风险。",
+
+            "5. 最值得推荐的方案与原因。",
+
+            "6. 哪些新信息可能改变你的判断。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-parallel-technology",
+
+          title: "技术方案综合评测",
+
+          icon: "⚙",
+
+          description:
+            "利用多模型独立分析技术架构和实施路线。",
+
+          tags: [
+            "技术",
+            "架构",
+            "评测"
+          ],
+
+          content: [
+
+            "请作为独立技术架构师，分析以下技术问题。",
+
+            "",
+
+            "项目背景：{{项目背景}}",
+
+            "技术需求：{{技术需求}}",
+
+            "候选技术：{{候选技术}}",
+
+            "现有资源：{{现有资源|小型开发团队}}",
+
+            "",
+
+            "请从以下维度进行比较：",
+
+            "- 技术成熟度。",
+
+            "- 开发效率。",
+
+            "- 运维复杂度。",
+
+            "- 成本与扩展能力。",
+
+            "- 数据安全与可靠性。",
+
+            "",
+
+            "请给出你的独立结论、实施步骤与验证方法。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-parallel-business",
+
+          title: "商业可行性分析",
+
+          icon: "◆",
+
+          description:
+            "比较不同模型对商业项目可行性的判断。",
+
+          tags: [
+            "商业",
+            "创业",
+            "可行性"
+          ],
+
+          content: [
+
+            "请独立评估以下商业项目的可行性。",
+
+            "",
+
+            "项目概述：{{项目概述}}",
+
+            "目标用户：{{目标用户}}",
+
+            "盈利模式：{{盈利模式}}",
+
+            "可用预算：{{可用预算}}",
+
+            "",
+
+            "请评价用户需求、竞争壁垒、获取客户的成本、",
+
+            "产品实施难度和长期盈利能力。",
+
+            "",
+
+            "请提供最小可行产品方案、关键验证指标和停止条件。",
+
+            "请区分确定事实、合理假设与需要调研的信息。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-parallel-ideas",
+
+          title: "创意头脑风暴",
+
+          icon: "✦",
+
+          description:
+            "使用多个模型产生不同方向的原创方案。",
+
+          tags: [
+            "创意",
+            "灵感",
+            "策划"
+          ],
+
+          content: [
+
+            "请针对以下主题进行独立头脑风暴。",
+
+            "",
+
+            "主题：{{创意主题}}",
+
+            "目标人群：{{目标人群}}",
+
+            "资源限制：{{资源限制|尽量低成本}}",
+
+            "创意数量：{{创意数量|5}}个。",
+
+            "",
+
+            "每个创意需要包含：",
+
+            "- 创意名称。",
+
+            "- 核心概念。",
+
+            "- 与常规方案的区别。",
+
+            "- 最小实施步骤。",
+
+            "- 可能的问题与改进方向。",
+
+            "",
+
+            "优先提出真正不同的方案，而不是同一想法的重复表述。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-parallel-review",
+
+          title: "文章综合评审",
+
+          icon: "✎",
+
+          description:
+            "比较不同模型对文章结构、论证与表达的意见。",
+
+          tags: [
+            "评审",
+            "写作",
+            "质量"
+          ],
+
+          content: [
+
+            "请作为独立文章评审，对以下文章进行评价。",
+
+            "",
+
+            "文章用途：{{文章用途}}",
+
+            "目标读者：{{目标读者}}",
+
+            "",
+
+            "文章内容：",
+
+            "{{文章内容}}",
+
+            "",
+
+            "请从表达清晰度、结构、逻辑、事实准确性、",
+
+            "可读性和目标读者匹配度进行分析。",
+
+            "",
+
+            "请指出三个最重要的问题，并提供具体修改示例。",
+
+            "最后给出百分制评价及评分依据。"
+
+          ].join("\n")
+
+        },
+
+        {
+
+          id: "builtin-parallel-risk",
+
+          title: "项目风险与应对分析",
+
+          icon: "△",
+
+          description:
+            "系统分析项目中的技术、成本和运营风险。",
+
+          tags: [
+            "风险",
+            "管理",
+            "项目"
+          ],
+
+          content: [
+
+            "请独立分析以下项目可能面临的风险。",
+
+            "",
+
+            "项目说明：{{项目说明}}",
+
+            "项目阶段：{{项目阶段|初期开发}}",
+
+            "项目规模：{{项目规模}}",
+
+            "核心依赖：{{核心依赖}}",
+
+            "",
+
+            "请建立风险清单，包含：",
+
+            "1. 风险描述。",
+
+            "2. 发生可能性。",
+
+            "3. 潜在影响。",
+
+            "4. 优先等级。",
+
+            "5. 预防措施。",
+
+            "6. 应急处理方案。",
+
+            "",
+
+            "使用Markdown表格，并给出最应优先处理的三项风险。"
+
+          ].join("\n")
+
+        }
+
+      ];
+
+      /* ================================================================
+         17. 合并内置模板
+         ================================================================ */
+
+      function prepareBuiltin(
+        items,
+        category,
+        offset
+      ) {
+
+        return items.map(
+          (item, index) => ({
+
+            ...item,
+
+            category,
+
+            builtin: true,
+
+            usageCount: 0,
+
+            createdAt: null,
+
+            updatedAt: null,
+
+            colorIndex:
+              (index + offset) %
+              GRADIENTS.length
+
+          })
+        );
+
+      }
+
+      const BUILTIN_TEMPLATES = [
+
+        ...prepareBuiltin(
+          CHAT_TEMPLATES,
+          "chat",
+          0
+        ),
+
+        ...prepareBuiltin(
+          IMAGE_TEMPLATES,
+          "image",
+          3
+        ),
+
+        ...prepareBuiltin(
+          PARALLEL_TEMPLATES,
+          "parallel",
+          6
+        )
+
+      ];
+
+      /* ================================================================
+         18. 模板变量引擎
+         ================================================================ */
+
+      const VARIABLE_PATTERN =
+        /\{\{\s*([^{}|\n]{1,60}?)(?:\|([^{}\n]{0,500}))?\s*\}\}/g;
+
+      function extractVariables(content) {
+
+        const source =
+          String(content || "");
+
+        const variables = new Map();
+
+        const pattern =
+          new RegExp(
+            VARIABLE_PATTERN.source,
+            "g"
+          );
+
+        let match;
+
+        while (
+          (match = pattern.exec(source)) !== null
+        ) {
+
+          const name =
+            match[1].trim();
+
+          const defaultValue =
+            match[2]?.trim() || "";
+
+          if (!name) continue;
+
+          if (!variables.has(name)) {
+
+            variables.set(
+
+              name,
+
+              {
+
+                name,
+
+                defaultValue,
+
+                required:
+                  !defaultValue
+
+              }
+
+            );
+
+          }
+
+        }
+
+        return Array.from(
+          variables.values()
+        );
+
+      }
+
+      function compileTemplate(
+        content,
+        values,
+        preserveMissing = true
+      ) {
+
+        const source =
+          String(content || "");
+
+        const pattern =
+          new RegExp(
+            VARIABLE_PATTERN.source,
+            "g"
+          );
+
+        return source.replace(
+
+          pattern,
+
+          (original, rawName, rawDefault) => {
+
+            const name =
+              rawName.trim();
+
+            const fallback =
+              rawDefault?.trim() || "";
+
+            const value =
+              values instanceof Map
+
+                ? values.get(name)
+
+                : Object.prototype.hasOwnProperty.call(
+                    values || {},
+                    name
+                  )
+
+                  ? values[name]
+
+                  : undefined;
+
+            const normalized =
+              String(value ?? "").trim();
+
+            if (normalized) {
+
+              return normalized;
+
+            }
+
+            if (fallback) {
+
+              return fallback;
+
+            }
+
+            return preserveMissing
+
+              ? original
+
+              : "";
+
+          }
+
+        );
+
+      }
+
+      /* ================================================================
+         19. 通用工具
+         ================================================================ */
+
+      function create(
+        tag,
+        className = "",
+        text = null
+      ) {
+
+        const element =
+          document.createElement(tag);
+
+        if (className) {
+
+          element.className =
+            className;
+
+        }
+
+        if (text !== null) {
+
+          element.textContent =
+            String(text);
+
+        }
+
+        return element;
+
+      }
+
+      function button(
+        text,
+        handler,
+        className = "btn btn-sm"
+      ) {
+
+        const element = create(
+          "button",
+          className,
+          text
+        );
+
+        element.type = "button";
+
+        element.addEventListener(
+          "click",
+          handler
+        );
+
+        return element;
+
+      }
+
+      function normalizeSearch(value) {
+
+        return String(value || "")
+
+          .normalize("NFKC")
+
+          .toLowerCase()
+
+          .trim();
+
+      }
+
+      function getCategoryName(id) {
+
+        return CATEGORY_NAMES[id] ||
+          "通用模板";
+
+      }
+
+      function normalizePersonalTemplate(item) {
+
+        if (
+
+          !item ||
+
+          typeof item !== "object" ||
+
+          typeof item.id !== "string" ||
+
+          typeof item.title !== "string" ||
+
+          typeof item.content !== "string"
+
+        ) {
+
+          return null;
+
+        }
+
+        const id =
+          item.id.trim().slice(0, 150);
+
+        const title =
+          item.title.trim().slice(0, 100);
+
+        const content =
+          item.content.trim().slice(0, 30000);
+
+        if (
+
+          !id ||
+
+          !title ||
+
+          !content ||
+
+          id.startsWith("builtin-")
+
+        ) {
+
+          return null;
+
+        }
+
+        const category = [
+
+          "chat",
+
+          "image",
+
+          "parallel"
+
+        ].includes(item.category)
+
+          ? item.category
+
+          : "chat";
+
+        const tags = Array.isArray(
+          item.tags
+        )
+
+          ? item.tags
+
+              .filter(
+                (tag) =>
+                  typeof tag === "string"
+              )
+
+              .map(
+                (tag) =>
+                  tag.trim().slice(0, 25)
+              )
+
+              .filter(Boolean)
+
+              .slice(0, 10)
+
+          : [];
+
+        return {
+
+          id,
+
+          title,
+
+          content,
+
+          category,
+
+          tags,
+
+          builtin: false,
+
+          icon:
+            String(item.icon || "✦")
+              .slice(0, 8),
+
+          description:
+            String(item.description || "")
+              .slice(0, 300),
+
+          colorIndex:
+            Math.max(
+
+              0,
+
+              Math.min(
+
+                GRADIENTS.length - 1,
+
+                Math.floor(
+                  Number(item.colorIndex) || 0
+                )
+
+              )
+
+            ),
+
+          usageCount:
+            Math.max(
+              0,
+              Number(item.usageCount) || 0
+            ),
+
+          createdAt:
+            item.createdAt || null,
+
+          updatedAt:
+            item.updatedAt || null
+
+        };
+
+      }
+
+      /* ================================================================
+         20. 模板中心控制器
+         ================================================================ */
+
+      class PromptLibrary {
+
+        constructor(root) {
+
+          this.root = root;
+
+          this.uid =
+            studio.getState().user?.uid;
+
+          this.events =
+            new AbortController();
+
+          this.disposed = false;
+
+          this.manager = null;
+
+          this.personalTemplates = [];
+
+          this.favorites = new Set();
+
+          this.usage = new Map();
+
+          this.category = "all";
+
+          this.layout = "grid";
+
+          this.sort = "default";
+
+          this.search = "";
+
+          this.preferredTarget = null;
+
+          this.activeTemplate = null;
+
+          this.variableInputs =
+            new Map();
+
+          this.customPreview = false;
+
+          this.initialize();
+
+        }
+
+        find(id) {
+
+          return this.root.querySelector(
+            "#" + id
+          );
+
+        }
+
+        all(selector) {
+
+          return Array.from(
+            this.root.querySelectorAll(
+              selector
+            )
+          );
+
+        }
+
+        listen(target, type, callback) {
+
+          if (!target) return;
+
+          target.addEventListener(
+
+            type,
+
+            callback,
+
+            {
+
+              signal:
+                this.events.signal
+
+            }
+
+          );
+
+        }
+
+        isCurrent() {
+
+          const state =
+            studio.getState();
+
+          return (
+
+            !this.disposed &&
+
+            this.root.isConnected &&
+
+            state.authenticated &&
+
+            state.user?.uid === this.uid
+
+          );
+
+        }
+
+        initialize() {
+
+          const template =
+            document.getElementById(
+              "ptLibraryTemplate"
+            );
+
+          this.root.replaceChildren(
+
+            template.content.cloneNode(true)
+
+          );
+
+          this.bindEvents();
+
+          this.render();
+
+        }
+
+        /* ==============================================================
+           21. 模板数据
+           ============================================================== */
+
+        getAllTemplates() {
+
+          return [
+
+            ...this.personalTemplates,
+
+            ...BUILTIN_TEMPLATES
+
+          ];
+
+        }
+
+        getTemplate(id) {
+
+          return this.getAllTemplates()
+            .find(
+              (item) => item.id === id
+            ) || null;
+
+        }
+
+        getUsage(id) {
+
+          const stored =
+            this.usage.get(id);
+
+          if (
+            Number.isFinite(stored)
+          ) {
+
+            return stored;
+
+          }
+
+          return Number(
+            this.getTemplate(id)?.usageCount ||
+            0
+          );
+
+        }
+
+        setPersonalTemplates(items) {
+
+          if (!Array.isArray(items)) {
+            return;
+          }
+
+          const map = new Map();
+
+          for (const raw of items) {
+
+            const item =
+              normalizePersonalTemplate(
+                raw
+              );
+
+            if (!item) continue;
+
+            map.set(
+              item.id,
+              item
+            );
+
+          }
+
+          this.personalTemplates =
+            Array.from(map.values());
+
+          this.render();
+
+        }
+
+        setFavorites(ids) {
+
+          if (!Array.isArray(ids)) {
+            return;
+          }
+
+          this.favorites = new Set(
+
+            ids.filter(
+              (id) =>
+                typeof id === "string" &&
+                id.length <= 150
+            )
+
+          );
+
+          this.render();
+
+          this.refreshFavoriteButton();
+
+        }
+
+        setUsage(items) {
+
+          this.usage.clear();
+
+          if (Array.isArray(items)) {
+
+            for (const item of items) {
+
+              if (
+
+                typeof item?.id === "string" &&
+
+                Number.isFinite(
+                  Number(item.count)
+                )
+
+              ) {
+
+                this.usage.set(
+
+                  item.id,
+
+                  Math.max(
+                    0,
+                    Number(item.count)
+                  )
+
+                );
+
+              }
+
+            }
+
+          }
+
+          this.render();
+
+        }
+
+        setStorageStatus(
+          text,
+          type = "normal"
+        ) {
+
+          const element = this.find(
+            "ptStorageStatus"
+          );
+
+          const colors = {
+
+            normal: "var(--text-muted)",
+
+            success: "var(--success)",
+
+            warning: "var(--warning)",
+
+            error: "var(--danger)"
+
+          };
+
+          element.textContent =
+            String(text || "");
+
+          element.style.color =
+            colors[type] ||
+            colors.normal;
+
+        }
+
+        /* ==============================================================
+           22. 分类与搜索
+           ============================================================== */
+
+        matchesCategory(item, category) {
+
+          if (category === "all") {
+            return true;
+          }
+
+          if (category === "personal") {
+            return !item.builtin;
+          }
+
+          if (category === "favorite") {
+
+            return this.favorites.has(
+              item.id
+            );
+
+          }
+
+          return item.category === category;
+
+        }
+
+        getFilteredTemplates() {
+
+          const query =
+            normalizeSearch(this.search);
+
+          let items =
+            this.getAllTemplates().filter(
+
+              (item) => {
+
+                if (
+
+                  !this.matchesCategory(
+                    item,
+                    this.category
+                  )
+
+                ) {
+
+                  return false;
+
+                }
+
+                if (!query) {
+                  return true;
+                }
+
+                const text = [
+
+                  item.title,
+
+                  item.description,
+
+                  item.content,
+
+                  getCategoryName(
+                    item.category
+                  ),
+
+                  ...item.tags
+
+                ].join(" ");
+
+                return normalizeSearch(
+                  text
+                ).includes(query);
+
+              }
+
+            );
+
+          if (this.sort === "name") {
+
+            items.sort(
+
+              (a, b) =>
+
+                a.title.localeCompare(
+                  b.title,
+                  "zh-CN"
+                )
+
+            );
+
+          }
+
+          if (this.sort === "recent") {
+
+            items.sort(
+
+              (a, b) =>
+
+                (
+                  Date.parse(b.createdAt) || 0
+                ) -
+
+                (
+                  Date.parse(a.createdAt) || 0
+                )
+
+            );
+
+          }
+
+          if (this.sort === "usage") {
+
+            items.sort(
+
+              (a, b) =>
+
+                this.getUsage(b.id) -
+
+                this.getUsage(a.id)
+
+            );
+
+          }
+
+          if (this.sort === "favorite") {
+
+            items.sort(
+
+              (a, b) =>
+
+                Number(
+                  this.favorites.has(b.id)
+                ) -
+
+                Number(
+                  this.favorites.has(a.id)
+                )
+
+            );
+
+          }
+
+          return items;
+
+        }
+
+        setCategory(category) {
+
+          if (
+
+            !CATEGORIES.some(
+              (item) => item.id === category
+            )
+
+          ) {
+            return;
+          }
+
+          this.category = category;
+
+          this.render();
+
+        }
+
+        setLayout(layout) {
+
+          if (
+            !["grid", "list"].includes(layout)
+          ) {
+            return;
+          }
+
+          this.layout = layout;
+
+          this.find(
+            "ptGrid"
+          ).dataset.layout =
+            layout;
+
+          for (
+
+            const element of this.all(
+              "[data-pt-layout]"
+            )
+
+          ) {
+
+            const active =
+
+              element.dataset.ptLayout ===
+              layout;
+
+            element.classList.toggle(
+              "active",
+              active
+            );
+
+            element.setAttribute(
+
+              "aria-pressed",
+
+              String(active)
+
+            );
+
+          }
+
+        }
+
+        resetFilters() {
+
+          this.category = "all";
+
+          this.search = "";
+
+          this.sort = "default";
+
+          this.find(
+            "ptSearch"
+          ).value = "";
+
+          this.find(
+            "ptSort"
+          ).value = "default";
+
+          this.find(
+            "ptClearSearch"
+          ).classList.add("hidden");
+
+          this.render();
+
+        }
+
+        /* ==============================================================
+           23. 统计与分类渲染
+           ============================================================== */
+
+        renderStats() {
+
+          const all =
+            this.getAllTemplates();
+
+          this.find(
+            "ptTotalCount"
+          ).textContent =
+            String(all.length);
+
+          this.find(
+            "ptBuiltinCount"
+          ).textContent =
+            String(
+              BUILTIN_TEMPLATES.length
+            );
+
+          this.find(
+            "ptPersonalCount"
+          ).textContent =
+            String(
+              this.personalTemplates.length
+            );
+
+          this.find(
+            "ptFavoriteCount"
+          ).textContent =
+
+            String(
+
+              all.filter(
+
+                (item) =>
+                  this.favorites.has(item.id)
+
+              ).length
+
+            );
+
+        }
+
+        renderCategories() {
+
+          const container = this.find(
+            "ptCategories"
+          );
+
+          const all =
+            this.getAllTemplates();
+
+          container.replaceChildren();
+
+          for (const category of CATEGORIES) {
+
+            const element = create(
+              "button",
+              "pt-category"
+            );
+
+            element.type = "button";
+
+            const selected =
+              this.category === category.id;
+
+            element.classList.toggle(
+              "active",
+              selected
+            );
+
+            element.setAttribute(
+              "aria-pressed",
+              String(selected)
+            );
+
+            const count =
+              all.filter(
+
+                (item) =>
+
+                  this.matchesCategory(
+                    item,
+                    category.id
+                  )
+
+              ).length;
+
+            element.append(
+
+              create(
+                "span",
+                "",
+                category.icon
+              ),
+
+              create(
+                "span",
+                "",
+                category.label
+              ),
+
+              create(
+                "span",
+                "pt-category-count",
+                count
+              )
+
+            );
+
+            element.addEventListener(
+
+              "click",
+
+              () => {
+
+                this.setCategory(
+                  category.id
+                );
+
+              }
+
+            );
+
+            container.appendChild(
+              element
+            );
+
+          }
+
+        }
+
+        /* ==============================================================
+           24. 模板卡片渲染
+           ============================================================== */
+
+        createCard(item) {
+
+          const card = create(
+            "article",
+            "pt-card"
+          );
+
+          card.dataset.templateId =
+            item.id;
+
+          const art = create(
+            "div",
+            "pt-card-art"
+          );
+
+          art.style.background =
+            GRADIENTS[
+              item.colorIndex
+            ] || GRADIENTS[0];
+
+          const symbol = create(
+            "span",
+            "pt-card-symbol",
+            item.icon || "✦"
+          );
+
+          const kind = create(
+            "span",
+            "pt-card-kind",
+            getCategoryName(
+              item.category
+            )
+          );
+
+          const favorite =
+            this.favorites.has(item.id);
+
+          const star = button(
+
+            favorite ? "★" : "☆",
+
+            () => {
+
+              this.toggleFavorite(
+                item.id
+              );
+
+            },
+
+            "pt-favorite"
+
+          );
+
+          star.classList.toggle(
+            "active",
+            favorite
+          );
+
+          star.setAttribute(
+
+            "aria-label",
+
+            favorite
+              ? "取消收藏"
+              : "收藏模板"
+
+          );
+
+          star.setAttribute(
+            "aria-pressed",
+            String(favorite)
+          );
+
+          art.append(
+            symbol,
+            kind,
+            star
+          );
+
+          const body = create(
+            "div",
+            "pt-card-body"
+          );
+
+          const title = create(
+            "h3",
+            "pt-card-title",
+            item.title
+          );
+
+          const description = create(
+
+            "p",
+
+            "pt-card-description",
+
+            item.description ||
+            "自定义提示词模板"
+
+          );
+
+          const tags = create(
+            "div",
+            "pt-card-tags"
+          );
+
+          for (
+            const tag of item.tags.slice(0, 5)
+          ) {
+
+            tags.appendChild(
+
+              create(
+                "span",
+                "pt-tag",
+                tag
+              )
+
+            );
+
+          }
+
+          const snippet = create(
+
+            "div",
+
+            "pt-card-snippet",
+
+            item.content
+              .replace(/\s+/g, " ")
+              .slice(0, 170)
+
+          );
+
+          const meta = create(
+            "div",
+            "pt-card-meta"
+          );
+
+          const variables =
+            extractVariables(
+              item.content
+            );
+
+          meta.append(
+
+            create(
+
+              "span",
+
+              "",
+
+              `${variables.length} 个变量`
+
+            ),
+
+            create(
+
+              "span",
+
+              "",
+
+              item.builtin
+                ? "官方内置"
+                : "个人模板"
+
+            ),
+
+            create(
+
+              "span",
+
+              "",
+
+              `使用 ${this.getUsage(
+                item.id
+              )} 次`
+
+            )
+
+          );
+
+          body.append(
+
+            title,
+
+            description,
+
+            tags,
+
+            snippet,
+
+            meta
+
+          );
+
+          const actions = create(
+            "div",
+            "pt-card-actions"
+          );
+
+          const copy = button(
+
+            "复制原文",
+
+            () => {
+
+              ai.copyText(
+                item.content
+              );
+
+            }
+
+          );
+
+          const preview = button(
+
+            "使用模板 →",
+
+            () => {
+
+              this.openPreview(
+                item.id
+              );
+
+            },
+
+            "btn btn-primary btn-sm"
+
+          );
+
+          actions.append(
+            copy,
+            preview
+          );
+
+          /*
+           * 第7.2段将为个人模板增加编辑、
+           * 复制副本与删除按钮。
+           */
+
+          if (
+
+            !item.builtin &&
+
+            typeof this.manager?.decorateCard ===
+              "function"
+
+          ) {
+
+            this.manager.decorateCard(
+
+              item,
+
+              actions
+
+            );
+
+          }
+
+          card.append(
+
+            art,
+
+            body,
+
+            actions
+
+          );
+
+          return card;
+
+        }
+
+        renderGrid() {
+
+          const items =
+            this.getFilteredTemplates();
+
+          const grid = this.find(
+            "ptGrid"
+          );
+
+          grid.replaceChildren();
+
+          const fragment =
+            document.createDocumentFragment();
+
+          for (const item of items) {
+
+            fragment.appendChild(
+              this.createCard(item)
+            );
+
+          }
+
+          grid.appendChild(fragment);
+
+          this.find(
+            "ptMatchedCount"
+          ).textContent =
+            `${items.length} 个`;
+
+          const category =
+            CATEGORIES.find(
+
+              (item) =>
+                item.id === this.category
+
+            );
+
+          this.find(
+            "ptCategoryTitle"
+          ).textContent =
+            category?.label || "全部模板";
+
+          this.find(
+            "ptEmpty"
+          ).classList.toggle(
+
+            "hidden",
+
+            items.length > 0
+
+          );
+
+          if (!items.length) {
+
+            const personal =
+              this.category === "personal";
+
+            const favorite =
+              this.category === "favorite";
+
+            this.find(
+              "ptEmptyTitle"
+            ).textContent =
+
+              personal
+
+                ? "还没有个人模板"
+
+                : favorite
+
+                  ? "还没有收藏模板"
+
+                  : "没有找到匹配模板";
+
+            this.find(
+              "ptEmptyDescription"
+            ).textContent =
+
+              personal
+
+                ? "创建自己的模板后，会显示在这里。"
+
+                : favorite
+
+                  ? "点击模板右上角的星标进行收藏。"
+
+                  : "请修改搜索条件或选择其他分类。";
+
+          }
+
+        }
+
+        render() {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          this.renderStats();
+
+          this.renderCategories();
+
+          this.renderGrid();
+
+          this.setLayout(this.layout);
+
+        }
+
+        /* ==============================================================
+           25. 收藏管理
+           ============================================================== */
+
+        toggleFavorite(id) {
+
+          if (!this.getTemplate(id)) {
+            return;
+          }
+
+          const selected =
+            !this.favorites.has(id);
+
+          if (selected) {
+
+            this.favorites.add(id);
+
+          } else {
+
+            this.favorites.delete(id);
+
+          }
+
+          this.render();
+
+          this.refreshFavoriteButton();
+
+          window.dispatchEvent(
+
+            new CustomEvent(
+
+              "pai:template-favorite-changed",
+
+              {
+
+                detail: {
+
+                  uid: this.uid,
+
+                  templateId: id,
+
+                  favorite: selected
+
+                }
+
+              }
+
+            )
+
+          );
+
+          studio.showToast(
+
+            selected
+              ? "已添加至收藏。"
+              : "已取消收藏。",
+
+            "success"
+
+          );
+
+        }
+
+        refreshFavoriteButton() {
+
+          if (!this.activeTemplate) {
+            return;
+          }
+
+          const selected =
+            this.favorites.has(
+              this.activeTemplate.id
+            );
+
+          const element = this.find(
+            "ptPreviewFavorite"
+          );
+
+          element.textContent = selected
+            ? "★ 已收藏"
+            : "☆ 收藏";
+
+          element.setAttribute(
+            "aria-pressed",
+            String(selected)
+          );
+
+        }
+
+        /* ==============================================================
+           26. 打开模板详情
+           ============================================================== */
+
+        openPreview(id) {
+
+          const template =
+            this.getTemplate(id);
+
+          if (!template) {
+
+            studio.showToast(
+              "未找到该模板。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          this.activeTemplate =
+            template;
+
+          this.variableInputs.clear();
+
+          this.customPreview = false;
+
+          this.find(
+            "ptPreviewTitle"
+          ).textContent =
+            template.title;
+
+          this.find(
+            "ptPreviewDescription"
+          ).textContent =
+            template.description;
+
+          this.find(
+            "ptOriginalPrompt"
+          ).textContent =
+            template.content;
+
+          const target =
+
+            this.preferredTarget ||
+
+            template.category ||
+
+            "chat";
+
+          this.find(
+            "ptTarget"
+          ).value = target;
+
+          const tags = this.find(
+            "ptPreviewTags"
+          );
+
+          tags.replaceChildren();
+
+          tags.appendChild(
+
+            create(
+
+              "span",
+
+              "chip chip-accent",
+
+              getCategoryName(
+                template.category
+              )
+
+            )
+
+          );
+
+          for (const tag of template.tags) {
+
+            tags.appendChild(
+
+              create(
+                "span",
+                "pt-tag",
+                tag
+              )
+
+            );
+
+          }
+
+          this.find(
+            "ptPreviewMeta"
+          ).textContent =
+
+            `${template.builtin ? "内置模板" : "个人模板"}` +
+
+            ` · 使用 ${this.getUsage(id)} 次` +
+
+            ` · 原始长度 ${template.content.length} 字符`;
+
+          this.refreshFavoriteButton();
+
+          this.renderVariables();
+
+          this.rebuildPrompt();
+
+          const dialog = this.find(
+            "ptPreviewDialog"
+          );
+
+          if (!dialog.open) {
+
+            dialog.showModal();
+
+          }
+
+          const firstInput =
+            this.variableInputs.values()
+              .next().value;
+
+          if (firstInput) {
+
+            firstInput.element.focus();
+
+          }
+
+        }
+
+        /* ==============================================================
+           27. 动态变量生成
+           ============================================================== */
+
+        renderVariables() {
+
+          if (!this.activeTemplate) {
+            return;
+          }
+
+          const variables =
+            extractVariables(
+              this.activeTemplate.content
+            );
+
+          const container = this.find(
+            "ptVariableList"
+          );
+
+          container.replaceChildren();
+
+          this.variableInputs.clear();
+
+          this.find(
+            "ptVariableCount"
+          ).textContent =
+            `${variables.length} 个`;
+
+          if (!variables.length) {
+
+            container.appendChild(
+
+              create(
+
+                "div",
+
+                "pt-muted",
+
+                "此模板没有动态变量，可以直接使用或在右侧修改。"
+
+              )
+
+            );
+
+            return;
+
+          }
+
+          variables.forEach(
+            (variable, index) => {
+
+              const field = create(
+                "div",
+                "pt-variable-field"
+              );
+
+              const label = create(
+
+                "label",
+
+                "pt-variable-label",
+
+                variable.name
+
+              );
+
+              const inputId =
+                `ptVariableInput${index}`;
+
+              label.htmlFor = inputId;
+
+              if (variable.required) {
+
+                label.appendChild(
+
+                  create(
+
+                    "span",
+
+                    "pt-variable-required",
+
+                    "*"
+
+                  )
+
+                );
+
+              }
+
+              const largeField =
+
+                /内容|材料|代码|数据|描述|原文|信息|需求|方案|问题|要求|说明|背景|经历|情况|报错|简历/
+
+                  .test(variable.name);
+
+              const input = create(
+
+                largeField
+                  ? "textarea"
+                  : "input",
+
+                largeField
+                  ? "textarea pt-variable-input"
+                  : "input pt-variable-input"
+
+              );
+
+              input.id = inputId;
+
+              input.maxLength =
+                largeField
+                  ? 30000
+                  : 3000;
+
+              if (largeField) {
+
+                input.rows = 4;
+
+              } else {
+
+                input.type = "text";
+
+              }
+
+              input.value =
+                variable.defaultValue;
+
+              input.placeholder =
+
+                variable.defaultValue ||
+
+                `请输入${variable.name}`;
+
+              input.setAttribute(
+
+                "aria-required",
+
+                String(variable.required)
+
+              );
+
+              input.addEventListener(
+
+                "input",
+
+                () => {
+
+                  input.classList.remove(
+                    "invalid"
+                  );
+
+                  if (this.customPreview) {
+
+                    this.showPreviewNotice(
+
+                      "你已手动修改最终提示词。" +
+
+                      "点击“重新生成”可根据最新变量重新构建。"
+
+                    );
+
+                  } else {
+
+                    this.rebuildPrompt();
+
+                  }
+
+                }
+
+              );
+
+              this.variableInputs.set(
+
+                variable.name,
+
+                {
+
+                  ...variable,
+
+                  element: input
+
+                }
+
+              );
+
+              field.append(
+                label,
+                input
+              );
+
+              container.appendChild(
+                field
+              );
+
+            }
+          );
+
+        }
+
+        getVariableValues() {
+
+          const values = new Map();
+
+          for (
+
+            const [name, variable] of
+            this.variableInputs.entries()
+
+          ) {
+
+            values.set(
+
+              name,
+
+              variable.element.value
+
+            );
+
+          }
+
+          return values;
+
+        }
+
+        rebuildPrompt() {
+
+          if (!this.activeTemplate) {
+            return;
+          }
+
+          this.customPreview = false;
+
+          const result =
+            compileTemplate(
+
+              this.activeTemplate.content,
+
+              this.getVariableValues(),
+
+              true
+
+            );
+
+          const output = this.find(
+            "ptFinalPrompt"
+          );
+
+          output.value = result;
+
+          this.updateFinalCounter();
+
+          const missing =
+            this.getMissingVariables();
+
+          if (missing.length) {
+
+            this.showPreviewNotice(
+
+              `还有 ${missing.length} 个必填变量尚未填写。`
+
+            );
+
+          } else {
+
+            this.showPreviewNotice("");
+
+          }
+
+        }
+
+        getMissingVariables() {
+
+          return Array.from(
+
+            this.variableInputs.values()
+
+          ).filter(
+
+            (variable) =>
+
+              variable.required &&
+
+              !variable.element.value.trim()
+
+          );
+
+        }
+
+        updateFinalCounter() {
+
+          const text = this.find(
+            "ptFinalPrompt"
+          ).value;
+
+          this.find(
+            "ptFinalCount"
+          ).textContent =
+
+            `${text.length.toLocaleString(
+              "zh-CN"
+            )} 字符`;
+
+        }
+
+        showPreviewNotice(text) {
+
+          const notice = this.find(
+            "ptPreviewNotice"
+          );
+
+          notice.textContent =
+            String(text || "");
+
+          notice.classList.toggle(
+            "hidden",
+            !text
+          );
+
+        }
+
+        restoreDefaults() {
+
+          for (
+
+            const item of
+            this.variableInputs.values()
+
+          ) {
+
+            item.element.value =
+              item.defaultValue;
+
+            item.element.classList.remove(
+              "invalid"
+            );
+
+          }
+
+          this.rebuildPrompt();
+
+        }
+
+        clearVariables() {
+
+          for (
+
+            const item of
+            this.variableInputs.values()
+
+          ) {
+
+            item.element.value = "";
+
+            item.element.classList.remove(
+              "invalid"
+            );
+
+          }
+
+          this.rebuildPrompt();
+
+        }
+
+        /* ==============================================================
+           28. 将模板应用至其他工作台
+           ============================================================== */
+
+        validateFinalPrompt() {
+
+          const finalText = this.find(
+            "ptFinalPrompt"
+          ).value.trim();
+
+          if (!finalText) {
+
+            this.showPreviewNotice(
+              "最终提示词不能为空。"
+            );
+
+            return null;
+
+          }
+
+          if (!this.customPreview) {
+
+            const missing =
+              this.getMissingVariables();
+
+            if (missing.length) {
+
+              for (const item of missing) {
+
+                item.element.classList.add(
+                  "invalid"
+                );
+
+              }
+
+              missing[0].element.focus();
+
+              this.showPreviewNotice(
+
+                `请先填写：${missing
+                  .map((item) => item.name)
+                  .join("、")}`
+
+              );
+
+              return null;
+
+            }
+
+          }
+
+          const unresolved =
+            extractVariables(finalText);
+
+          if (unresolved.length) {
+
+            const confirmed =
+              window.confirm(
+
+                "最终提示词中仍包含类似 {{变量}} 的内容。" +
+
+                "\n\n确定保留这些内容并继续吗？"
+
+              );
+
+            if (!confirmed) {
+              return null;
+            }
+
+          }
+
+          return finalText;
+
+        }
+
+        applyFinalPrompt() {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          const text =
+            this.validateFinalPrompt();
+
+          if (!text) return;
+
+          const target = this.find(
+            "ptTarget"
+          ).value;
+
+          const limits = {
+
+            chat: 100000,
+
+            image: 16000,
+
+            parallel: 50000
+
+          };
+
+          if (!limits[target]) {
+            return;
+          }
+
+          if (text.length > limits[target]) {
+
+            this.showPreviewNotice(
+
+              `当前目标最多支持 ${limits[
+                target
+              ]} 个字符，请适当缩短提示词。`
+
+            );
+
+            return;
+
+          }
+
+          let currentText = "";
+
+          if (target === "chat") {
+
+            const chat =
+              ai.getChatInstance();
+
+            if (!chat) {
+
+              this.showPreviewNotice(
+                "AI对话模块尚未加载。"
+              );
+
+              return;
+
+            }
+
+            if (chat.abortController) {
+
+              this.showPreviewNotice(
+                "AI对话正在生成，请先停止或等待生成结束。"
+              );
+
+              return;
+
+            }
+
+            currentText =
+
+              chat.find(
+                "paiChatInput"
+              )?.value || "";
+
+          }
+
+          if (target === "image") {
+
+            const image =
+              window.ParallelImage
+                ?.getWorkspace();
+
+            if (!image) {
+
+              this.showPreviewNotice(
+                "AI绘图模块尚未加载。"
+              );
+
+              return;
+
+            }
+
+            if (image.busy) {
+
+              this.showPreviewNotice(
+                "绘图任务正在执行，请稍后应用模板。"
+              );
+
+              return;
+
+            }
+
+            currentText =
+              image.getPrompt();
+
+          }
+
+          if (target === "parallel") {
+
+            const parallel =
+              window.ParallelArena
+                ?.getWorkspace();
+
+            if (!parallel) {
+
+              this.showPreviewNotice(
+                "五路并行模块尚未加载。"
+              );
+
+              return;
+
+            }
+
+            if (
+              parallel.busy ||
+              parallel.judgeBusy
+            ) {
+
+              this.showPreviewNotice(
+                "并行或终审任务正在运行。"
+              );
+
+              return;
+
+            }
+
+            currentText =
+              parallel.getQuestion();
+
+          }
+
+          if (
+
+            currentText.trim() &&
+
+            currentText.trim() !== text
+
+          ) {
+
+            const confirmed =
+              window.confirm(
+
+                "目标工作台已经存在未发送的内容。" +
+
+                "\n\n应用模板将替换原来的输入内容，确定继续吗？"
+
+              );
+
+            if (!confirmed) {
+              return;
+            }
+
+          }
+
+          const templateId =
+            this.activeTemplate?.id;
+
+          this.find(
+            "ptPreviewDialog"
+          ).close();
+
+          if (target === "chat") {
+
+            ai.setChatPrompt(text);
+
+          }
+
+          if (target === "image") {
+
+            window.ParallelImage.setPrompt(
+              text
+            );
+
+          }
+
+          if (target === "parallel") {
+
+            window.ParallelArena.setQuestion(
+              text
+            );
+
+          }
+
+          if (templateId) {
+
+            this.recordUsage(
+              templateId,
+              target
+            );
+
+          }
+
+          this.preferredTarget = null;
+
+          studio.showToast(
+
+            `提示词已应用至${getCategoryName(
+              target
+            )}，尚未自动发送。`,
+
+            "success"
+
+          );
+
+        }
+
+        recordUsage(id, target) {
+
+          const count =
+            this.getUsage(id) + 1;
+
+          this.usage.set(
+            id,
+            count
+          );
+
+          this.renderGrid();
+
+          window.dispatchEvent(
+
+            new CustomEvent(
+
+              "pai:template-used",
+
+              {
+
+                detail: {
+
+                  uid: this.uid,
+
+                  templateId: id,
+
+                  target,
+
+                  count
+
+                }
+
+              }
+
+            )
+
+          );
+
+        }
+
+        /* ==============================================================
+           29. 从对话、绘图、并行模块打开模板中心
+           ============================================================== */
+
+        open(options = {}) {
+
+          const target =
+            options.target ||
+
+            options.category ||
+
+            "chat";
+
+          this.preferredTarget =
+
+            [
+
+              "chat",
+
+              "image",
+
+              "parallel"
+
+            ].includes(target)
+
+              ? target
+
+              : null;
+
+          const requestedCategory =
+
+            options.target === "parallel"
+
+              ? "parallel"
+
+              : options.category || "all";
+
+          this.category =
+
+            CATEGORIES.some(
+
+              (item) =>
+                item.id === requestedCategory
+
+            )
+
+              ? requestedCategory
+
+              : "all";
+
+          this.search = "";
+
+          this.find(
+            "ptSearch"
+          ).value = "";
+
+          this.find(
+            "ptClearSearch"
+          ).classList.add("hidden");
+
+          studio.setActiveView(
+            "library"
+          );
+
+          this.root.classList.remove(
+            "hidden"
+          );
+
+          this.render();
+
+          this.root.scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start"
+
+          });
+
+        }
+
+        attachManager(factory) {
+
+          if (
+            typeof factory !== "function"
+          ) {
+            return;
+          }
+
+          if (
+            typeof this.manager?.destroy ===
+            "function"
+          ) {
+
+            this.manager.destroy();
+
+          }
+
+          this.manager = factory(this);
+
+          this.render();
+
+        }
+
+        /* ==============================================================
+           30. 事件管理
+           ============================================================== */
+
+        bindEvents() {
+
+          this.listen(
+
+            this.find("ptSearch"),
+
+            "input",
+
+            (event) => {
+
+              this.search =
+                event.target.value;
+
+              this.find(
+                "ptClearSearch"
+              ).classList.toggle(
+
+                "hidden",
+
+                !this.search
+
+              );
+
+              this.renderGrid();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptClearSearch"),
+
+            "click",
+
+            () => {
+
+              this.search = "";
+
+              this.find(
+                "ptSearch"
+              ).value = "";
+
+              this.find(
+                "ptClearSearch"
+              ).classList.add("hidden");
+
+              this.renderGrid();
+
+              this.find(
+                "ptSearch"
+              ).focus();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptSort"),
+
+            "change",
+
+            (event) => {
+
+              this.sort =
+                event.target.value;
+
+              this.renderGrid();
+
+            }
+
+          );
+
+          for (
+
+            const element of this.all(
+              "[data-pt-layout]"
+            )
+
+          ) {
+
+            this.listen(
+
+              element,
+
+              "click",
+
+              () => {
+
+                this.setLayout(
+                  element.dataset.ptLayout
+                );
+
+              }
+
+            );
+
+          }
+
+          this.listen(
+
+            this.find("ptResetFilters"),
+
+            "click",
+
+            () => this.resetFilters()
+
+          );
+
+          this.listen(
+
+            this.find("ptPreviewClose"),
+
+            "click",
+
+            () => {
+
+              this.find(
+                "ptPreviewDialog"
+              ).close();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptPreviewFavorite"),
+
+            "click",
+
+            () => {
+
+              if (this.activeTemplate) {
+
+                this.toggleFavorite(
+                  this.activeTemplate.id
+                );
+
+              }
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptRestoreDefaults"),
+
+            "click",
+
+            () => this.restoreDefaults()
+
+          );
+
+          this.listen(
+
+            this.find("ptClearVariables"),
+
+            "click",
+
+            () => this.clearVariables()
+
+          );
+
+          this.listen(
+
+            this.find("ptRebuildPrompt"),
+
+            "click",
+
+            () => {
+
+              if (
+
+                this.customPreview &&
+
+                !window.confirm(
+                  "重新生成将覆盖手动修改的内容，确定继续吗？"
+                )
+
+              ) {
+                return;
+              }
+
+              this.rebuildPrompt();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptFinalPrompt"),
+
+            "input",
+
+            () => {
+
+              this.customPreview = true;
+
+              this.updateFinalCounter();
+
+              this.showPreviewNotice(
+
+                "当前为手动编辑模式。" +
+
+                "点击重新生成可恢复变量联动。"
+
+              );
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptCopyFinal"),
+
+            "click",
+
+            async () => {
+
+              const text =
+                this.validateFinalPrompt();
+
+              if (!text) return;
+
+              const copied =
+                await ai.copyText(text);
+
+              if (
+
+                copied &&
+
+                this.activeTemplate &&
+
+                this.isCurrent()
+
+              ) {
+
+                this.recordUsage(
+
+                  this.activeTemplate.id,
+
+                  "clipboard"
+
+                );
+
+              }
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptApplyFinal"),
+
+            "click",
+
+            () => this.applyFinalPrompt()
+
+          );
+
+          this.listen(
+
+            this.find("ptPreviewDialog"),
+
+            "close",
+
+            () => {
+
+              this.activeTemplate = null;
+
+              this.variableInputs.clear();
+
+              this.customPreview = false;
+
+              this.find(
+                "ptVariableList"
+              ).replaceChildren();
+
+              this.find(
+                "ptFinalPrompt"
+              ).value = "";
+
+              this.find(
+                "ptOriginalPrompt"
+              ).textContent = "";
+
+              this.showPreviewNotice("");
+
+            }
+
+          );
+
+          this.listen(
+
+            window,
+
+            "pai:open-prompt-library",
+
+            (event) => {
+
+              if (!this.isCurrent()) {
+                return;
+              }
+
+              this.open(
+                event.detail || {
+                  category: "chat",
+                  target: "chat"
+                }
+              );
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptCreateButton"),
+
+            "click",
+
+            () => {
+
+              this.manager?.createTemplate?.();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptImportButton"),
+
+            "click",
+
+            () => {
+
+              this.manager?.importTemplates?.();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("ptExportButton"),
+
+            "click",
+
+            () => {
+
+              this.manager?.exportTemplates?.();
+
+            }
+
+          );
+
+        }
+
+        /* ==============================================================
+           31. 退出账户与清理页面
+           ============================================================== */
+
+        destroy() {
+
+          if (this.disposed) return;
+
+          this.disposed = true;
+
+          this.events.abort();
+
+          try {
+
+            this.manager?.destroy?.();
+
+          } catch {
+
+            // 后续管理模块清理失败不影响账户退出
+
+          }
+
+          const dialog =
+            this.find("ptPreviewDialog");
+
+          if (dialog?.open) {
+
+            dialog.close();
+
+          }
+
+          this.personalTemplates = [];
+
+          this.favorites.clear();
+
+          this.usage.clear();
+
+          this.variableInputs.clear();
+
+          this.activeTemplate = null;
+
+          this.manager = null;
+
+          if (this.root.isConnected) {
+
+            this.root.replaceChildren();
+
+          }
+
+        }
+
+      }
+
+      /* ================================================================
+         32. 自动挂载
+         兼容尚未添加第6段的项目。
+         ================================================================ */
+
+      let activeLibrary = null;
+
+      let managerFactory = null;
+
+      let currentLibraryPage = null;
+
+      const pageObserver =
+        new MutationObserver(
+
+          () => {
+
+            synchronizePromptLibrary();
+
+          }
+
+        );
+
+      function synchronizePromptLibrary() {
+
+        const state =
+          studio.getState();
+
+        const page =
+          document.getElementById(
+            "page-library"
+          );
+
+        const screen =
+          document.getElementById(
+            "studioScreen"
+          );
+
+        const visible =
+
+          screen &&
+
+          !screen.classList.contains(
+            "hidden"
+          );
+
+        if (
+
+          !state.authenticated ||
+
+          !state.user ||
+
+          !page ||
+
+          !visible
+
+        ) {
+
+          if (activeLibrary) {
+
+            activeLibrary.destroy();
+
+            activeLibrary = null;
+
+          }
+
+          pageObserver.disconnect();
+
+          currentLibraryPage = null;
+
+          return;
+
+        }
+
+        if (currentLibraryPage !== page) {
+
+          pageObserver.disconnect();
+
+          currentLibraryPage = page;
+
+          pageObserver.observe(
+
+            page,
+
+            {
+
+              childList: true
+
+            }
+
+          );
+
+        }
+
+        let mount = page.querySelector(
+          "#ptLibraryMount"
+        );
+
+        if (!mount) {
+
+          /*
+           * 如果仍是第2段预留的原始占位页面，
+           * 移除其占位内容。
+           *
+           * 如果已经存在资产中心，则不清空画廊，
+           * 仅追加独立模板挂载容器。
+           */
+
+          const placeholder = Array.from(
+
+            page.querySelectorAll(
+              ":scope > .panel-card"
+            )
+
+          ).find(
+
+            (element) =>
+
+              element.textContent.includes(
+                "云端画廊和提示词模板将在后续部分接入"
+              )
+
+          );
+
+          if (placeholder) {
+
+            placeholder.remove();
+
+            const oldTitle =
+              page.querySelector(
+                ":scope > .page-title"
+              );
+
+            oldTitle?.remove();
+
+          }
+
+          mount =
+            document.createElement("section");
+
+          mount.id = "ptLibraryMount";
+
+          mount.setAttribute(
+            "aria-label",
+            "提示词模板中心"
+          );
+
+          page.appendChild(mount);
+
+        }
+
+        if (
+
+          activeLibrary &&
+
+          activeLibrary.root === mount &&
+
+          activeLibrary.uid ===
+            state.user.uid &&
+
+          !activeLibrary.disposed
+
+        ) {
+          return;
+        }
+
+        if (activeLibrary) {
+
+          activeLibrary.destroy();
+
+        }
+
+        activeLibrary =
+          new PromptLibrary(mount);
+
+        if (managerFactory) {
+
+          activeLibrary.attachManager(
+            managerFactory
+          );
+
+        }
+
+        window.dispatchEvent(
+
+          new CustomEvent(
+
+            "pai:prompt-library-mounted",
+
+            {
+
+              detail: {
+
+                uid: state.user.uid
+
+              }
+
+            }
+
+          )
+
+        );
+
+      }
+
+      const studioMount =
+        document.getElementById(
+          "studioMount"
+        );
+
+      const studioScreen =
+        document.getElementById(
+          "studioScreen"
+        );
+
+      const observer =
+        new MutationObserver(
+          synchronizePromptLibrary
+        );
+
+      if (studioMount) {
+
+        observer.observe(
+
+          studioMount,
+
+          {
+
+            childList: true
+
+          }
+
+        );
+
+      }
+
+      if (studioScreen) {
+
+        observer.observe(
+
+          studioScreen,
+
+          {
+
+            attributes: true,
+
+            attributeFilter: [
+              "class"
+            ]
+
+          }
+
+        );
+
+      }
+
+      /* ================================================================
+         33. 公共接口
+         第7.2段将通过这里接入个人模板管理系统。
+         ================================================================ */
+
+      window.ParallelPrompts =
+        Object.freeze({
+
+          getWorkspace() {
+
+            return activeLibrary?.isCurrent()
+
+              ? activeLibrary
+
+              : null;
+
+          },
+
+          getBuiltins() {
+
+            return structuredClone(
+              BUILTIN_TEMPLATES
+            );
+
+          },
+
+          getCategories() {
+
+            return structuredClone(
+              CATEGORIES
+            );
+
+          },
+
+          getAllTemplates() {
+
+            if (!activeLibrary?.isCurrent()) {
+              return [];
+            }
+
+            return structuredClone(
+              activeLibrary.getAllTemplates()
+            );
+
+          },
+
+          getPersonalTemplates() {
+
+            if (!activeLibrary?.isCurrent()) {
+              return [];
+            }
+
+            return structuredClone(
+              activeLibrary.personalTemplates
+            );
+
+          },
+
+          getFavorites() {
+
+            if (!activeLibrary?.isCurrent()) {
+              return [];
+            }
+
+            return Array.from(
+              activeLibrary.favorites
+            );
+
+          },
+
+          getTemplate(id) {
+
+            if (!activeLibrary?.isCurrent()) {
+              return null;
+            }
+
+            const item =
+              activeLibrary.getTemplate(id);
+
+            return item
+
+              ? structuredClone(item)
+
+              : null;
+
+          },
+
+          setPersonalTemplates(items) {
+
+            if (!activeLibrary?.isCurrent()) {
+              return;
+            }
+
+            activeLibrary.setPersonalTemplates(
+              items
+            );
+
+          },
+
+          setFavorites(ids) {
+
+            if (!activeLibrary?.isCurrent()) {
+              return;
+            }
+
+            activeLibrary.setFavorites(
+              ids
+            );
+
+          },
+
+          setUsage(items) {
+
+            if (!activeLibrary?.isCurrent()) {
+              return;
+            }
+
+            activeLibrary.setUsage(
+              items
+            );
+
+          },
+
+          open(options = {}) {
+
+            if (!activeLibrary?.isCurrent()) {
+              return;
+            }
+
+            activeLibrary.open(
+              options
+            );
+
+          },
+
+          preview(id) {
+
+            if (!activeLibrary?.isCurrent()) {
+              return;
+            }
+
+            studio.setActiveView(
+              "library"
+            );
+
+            activeLibrary.openPreview(
+              id
+            );
+
+          },
+
+          setStorageStatus(
+            message,
+            type = "normal"
+          ) {
+
+            activeLibrary?.setStorageStatus(
+
+              message,
+
+              type
+
+            );
+
+          },
+
+          registerManager(factory) {
+
+            if (typeof factory !== "function") {
+
+              throw new TypeError(
+                "模板管理器必须是函数。"
+              );
+
+            }
+
+            managerFactory = factory;
+
+            if (activeLibrary?.isCurrent()) {
+
+              activeLibrary.attachManager(
+                factory
+              );
+
+            }
+
+          },
+
+          extractVariables,
+
+          compileTemplate,
+
+          normalizePersonalTemplate,
+
+          getCategoryName,
+
+          getGradients() {
+
+            return [...GRADIENTS];
+
+          }
+
+        });
+
+      synchronizePromptLibrary();
+
+    })();
+  </script>
+
+  <!-- ================================================================
+       MODULE 07.1 END
+       PROMPT LIBRARY AND VARIABLE ENGINE
+       ================================================================ -->
 </body>
 </html>
