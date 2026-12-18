@@ -37122,5 +37122,6130 @@
        MODULE 07.1 END
        PROMPT LIBRARY AND VARIABLE ENGINE
        ================================================================ -->
+    <!-- ================================================================
+       PARALLEL AI STUDIO V4
+       MODULE 07.2 — PERSONAL PROMPT MANAGER
+       个人模板管理 / 本地保存 / JSON导入导出 / 云端同步接口
+       ================================================================ -->
+
+  <style>
+
+    /* ================================================================
+       01. 模板编辑弹窗
+       ================================================================ */
+
+    .pm-dialog {
+      width: min(1050px, 95vw);
+      max-width: 95vw;
+      max-height: 93dvh;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--border-default);
+      border-radius: 22px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .pm-dialog::backdrop {
+      background: var(--bg-overlay);
+      backdrop-filter: blur(8px);
+    }
+
+    .pm-dialog-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-height: 91dvh;
+    }
+
+    .pm-dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-shrink: 0;
+      padding: 18px 21px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pm-dialog-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pm-dialog-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 42px;
+      color: white;
+      background: var(--accent-grad);
+      border-radius: 13px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .pm-dialog-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .pm-dialog-subtitle {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .pm-dialog-body {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1.15fr)
+        minmax(0, 0.85fr);
+      align-items: start;
+      gap: 17px;
+      min-height: 0;
+      padding: 19px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .pm-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .pm-panel {
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      background: var(--bg-surface);
+    }
+
+    .pm-panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      font-weight: 750;
+    }
+
+    .pm-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+      margin-bottom: 14px;
+    }
+
+    .pm-field:last-child {
+      margin-bottom: 0;
+    }
+
+    .pm-field > label,
+    .pm-label {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 650;
+    }
+
+    .pm-required {
+      color: var(--danger);
+    }
+
+    .pm-field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .pm-field-row > * {
+      min-width: 0;
+    }
+
+    .pm-inline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pm-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pm-hint {
+      font-size: 10.5px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .pm-dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      gap: 11px;
+      padding: 15px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+
+    .pm-dialog-footer .btn {
+      min-height: 37px;
+    }
+
+    .pm-status {
+      min-height: 18px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .pm-status.error {
+      color: var(--danger);
+    }
+
+    .pm-status.success {
+      color: var(--success);
+    }
+
+    .pm-status.warning {
+      color: var(--warning);
+    }
+
+    /* ================================================================
+       02. 提示词编辑器
+       ================================================================ */
+
+    .pm-content-editor {
+      width: 100%;
+      min-height: 260px;
+      max-height: 480px;
+      padding: 14px;
+      resize: vertical;
+      outline: none;
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.8;
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    .pm-content-editor:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pm-content-editor::placeholder {
+      color: var(--text-muted);
+    }
+
+    .pm-counter {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .pm-counter.warning {
+      color: var(--warning);
+    }
+
+    .pm-code-example {
+      padding: 3px 7px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background: var(--bg-input);
+      font-family: var(--font-mono);
+      color: var(--accent-1);
+      font-size: 10.5px;
+      overflow-wrap: anywhere;
+    }
+
+    /* ================================================================
+       03. 快速变量插入
+       ================================================================ */
+
+    .pm-variable-insert {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-input);
+    }
+
+    .pm-variable-preview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .pm-variable-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border: 1px solid var(--border-accent);
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-1);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      word-break: break-all;
+    }
+
+    .pm-variable-chip.optional {
+      background: var(--success-bg);
+      border-color: rgba(52, 211, 153, 0.28);
+      color: var(--success);
+    }
+
+    .pm-variable-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pm-variable-row:last-child {
+      border-bottom: 0;
+    }
+
+    .pm-variable-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .pm-variable-list {
+      max-height: 215px;
+      overflow-y: auto;
+    }
+
+    /* ================================================================
+       04. 分类标签
+       ================================================================ */
+
+    .pm-tags-preview {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pm-tag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      background: var(--bg-input);
+      font-size: 10.5px;
+    }
+
+    .pm-tag-remove {
+      display: grid;
+      place-items: center;
+      width: 15px;
+      height: 15px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      color: var(--text-muted);
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .pm-tag-remove:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* ================================================================
+       05. 图标与颜色选择
+       ================================================================ */
+
+    .pm-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(
+        6,
+        minmax(0, 1fr)
+      );
+      gap: 7px;
+    }
+
+    .pm-icon-option {
+      display: grid;
+      place-items: center;
+      min-height: 39px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 17px;
+      transition:
+        color 0.15s ease,
+        background 0.15s ease,
+        border-color 0.15s ease;
+    }
+
+    .pm-icon-option:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .pm-icon-option.active {
+      color: var(--accent-1);
+      border-color: var(--accent-1);
+      background: var(--accent-soft);
+    }
+
+    .pm-color-grid {
+      display: grid;
+      grid-template-columns: repeat(
+        5,
+        minmax(0, 1fr)
+      );
+      gap: 9px;
+    }
+
+    .pm-color-option {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 40px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      transition: transform 0.16s ease;
+    }
+
+    .pm-color-option:hover {
+      transform: translateY(-2px);
+    }
+
+    .pm-color-option.active {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    /* ================================================================
+       06. 模板实时预览
+       ================================================================ */
+
+    .pm-preview-card {
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--bg-surface);
+    }
+
+    .pm-preview-art {
+      position: relative;
+      height: 110px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-grad);
+      overflow: hidden;
+    }
+
+    .pm-preview-art::after {
+      content: "";
+      position: absolute;
+      width: 165px;
+      height: 165px;
+      right: -35px;
+      top: -65px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 0 0 16px rgba(255, 255, 255, 0.07),
+        0 0 0 32px rgba(255, 255, 255, 0.045);
+      pointer-events: none;
+    }
+
+    .pm-preview-icon {
+      position: relative;
+      z-index: 1;
+      color: white;
+      font-size: 35px;
+      font-weight: 800;
+    }
+
+    .pm-preview-category {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      color: white;
+      background: rgba(0, 0, 0, 0.28);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .pm-preview-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .pm-preview-body h4 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .pm-preview-body p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .pm-preview-snippet {
+      max-height: 120px;
+      overflow: auto;
+      padding: 11px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* ================================================================
+       07. 数据管理工具栏
+       ================================================================ */
+
+    .pm-data-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 15px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--bg-surface);
+    }
+
+    .pm-data-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pm-data-title {
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pm-data-detail {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .pm-storage-notice {
+      padding: 11px 14px;
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 12px;
+      color: var(--warning);
+      background: var(--warning-bg);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .pm-storage-meter {
+      width: min(250px, 100%);
+      height: 5px;
+      margin-top: 3px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--bg-input);
+    }
+
+    .pm-storage-meter-value {
+      width: 0;
+      height: 100%;
+      background: var(--accent-grad);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* ================================================================
+       08. 模板导入
+       ================================================================ */
+
+    .pm-import-body {
+      padding: 19px;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .pm-import-stats {
+      display: grid;
+      grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+      );
+      gap: 10px;
+    }
+
+    .pm-import-stat {
+      padding: 15px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-surface);
+    }
+
+    .pm-import-stat strong {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      color: var(--accent-1);
+    }
+
+    .pm-import-list {
+      max-height: 350px;
+      overflow: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .pm-import-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-size: 11.5px;
+    }
+
+    .pm-import-item:last-child {
+      border-bottom: none;
+    }
+
+    .pm-import-item-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 650;
+    }
+
+    .pm-import-item-meta {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    /* ================================================================
+       09. 模板卡片管理按钮
+       ================================================================ */
+
+    .pm-card-management {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      width: 100%;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .pm-card-management .btn {
+      min-height: 26px;
+      flex: 1;
+      padding: 5px 7px;
+      font-size: 10.5px;
+    }
+
+    .pt-grid[data-layout="list"]
+    .pm-card-management {
+      flex-direction: column;
+    }
+
+    /* ================================================================
+       10. 响应式布局
+       ================================================================ */
+
+    @media (max-width: 850px) {
+
+      .pm-dialog-body {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+    @media (max-width: 650px) {
+
+      .pm-dialog {
+        width: 96vw;
+        max-width: 96vw;
+        border-radius: 16px;
+      }
+
+      .pm-dialog-header {
+        padding: 13px;
+      }
+
+      .pm-dialog-icon {
+        width: 35px;
+        height: 35px;
+        flex-basis: 35px;
+        font-size: 16px;
+      }
+
+      .pm-dialog-title {
+        font-size: 15px;
+      }
+
+      .pm-dialog-body {
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .pm-panel {
+        padding: 12px;
+      }
+
+      .pm-field-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .pm-content-editor {
+        min-height: 210px;
+        font-size: 16px;
+      }
+
+      .pm-dialog .input,
+      .pm-dialog .textarea {
+        font-size: 16px;
+      }
+
+      .pm-dialog-footer {
+        padding: 12px;
+      }
+
+      .pm-dialog-footer .pm-inline {
+        width: 100%;
+      }
+
+      .pm-dialog-footer .btn {
+        flex: 1;
+      }
+
+      .pm-data-toolbar {
+        padding: 12px;
+      }
+
+      .pm-data-toolbar .pm-inline {
+        width: 100%;
+      }
+
+      .pm-data-toolbar .btn {
+        flex: 1;
+      }
+
+      .pm-import-body {
+        padding: 13px;
+      }
+
+      .pm-import-stat {
+        padding: 11px;
+      }
+
+      .pm-import-stat strong {
+        font-size: 18px;
+      }
+
+      .pt-grid[data-layout="list"]
+      .pm-card-management {
+        flex-direction: row;
+      }
+
+    }
+
+  </style>
+
+  <!-- ================================================================
+       11. 个人模板编辑器
+       ================================================================ -->
+
+  <template id="pmEditorTemplate">
+
+    <dialog
+      id="pmEditorDialog"
+      class="pm-dialog"
+      aria-labelledby="pmEditorTitle">
+
+      <div class="pm-dialog-shell">
+
+        <header class="pm-dialog-header">
+
+          <div class="pm-dialog-heading">
+
+            <div class="pm-dialog-icon">
+              ✦
+            </div>
+
+            <div>
+
+              <h3
+                class="pm-dialog-title"
+                id="pmEditorTitle">
+                创建个人模板
+              </h3>
+
+              <div
+                class="pm-dialog-subtitle"
+                id="pmEditorSubtitle">
+                创建可以重复使用的动态提示词
+              </div>
+
+            </div>
+
+          </div>
+
+          <button
+            id="pmCloseEditor"
+            type="button"
+            class="btn btn-icon"
+            aria-label="关闭模板编辑器">
+            ✕
+          </button>
+
+        </header>
+
+        <div class="pm-dialog-body">
+
+          <!-- 左侧编辑区域 -->
+
+          <div class="pm-column">
+
+            <section class="pm-panel">
+
+              <div class="pm-panel-heading">
+
+                <span>① 基本信息</span>
+
+                <span class="chip chip-accent">
+                  个人模板
+                </span>
+
+              </div>
+
+              <div class="pm-field">
+
+                <label for="pmTitle">
+
+                  模板名称
+
+                  <span class="pm-required">*</span>
+
+                </label>
+
+                <input
+                  type="text"
+                  id="pmTitle"
+                  class="input"
+                  maxlength="100"
+                  placeholder="例如：高级网站开发助手">
+
+              </div>
+
+              <div class="pm-field">
+
+                <label for="pmCategory">
+                  使用场景
+                </label>
+
+                <select
+                  id="pmCategory"
+                  class="select">
+
+                  <option value="chat">
+                    AI 对话
+                  </option>
+
+                  <option value="image">
+                    AI 绘图
+                  </option>
+
+                  <option value="parallel">
+                    五路并行
+                  </option>
+
+                </select>
+
+              </div>
+
+              <div class="pm-field">
+
+                <label for="pmDescription">
+                  模板简介
+                </label>
+
+                <textarea
+                  id="pmDescription"
+                  class="textarea"
+                  rows="3"
+                  maxlength="300"
+                  placeholder="描述这个模板的用途、适用场景及使用方法…"></textarea>
+
+              </div>
+
+              <div class="pm-field">
+
+                <label for="pmTags">
+                  自定义标签
+                </label>
+
+                <input
+                  id="pmTags"
+                  type="text"
+                  class="input"
+                  maxlength="300"
+                  placeholder="编程，网站开发，JavaScript">
+
+                <div class="pm-hint">
+                  使用中文或英文逗号分隔，最多10个标签。
+                </div>
+
+                <div
+                  id="pmTagsPreview"
+                  class="pm-tags-preview">
+                </div>
+
+              </div>
+
+            </section>
+
+            <section class="pm-panel">
+
+              <div class="pm-panel-heading">
+
+                <span>
+
+                  ② 提示词内容
+
+                  <span class="pm-required">*</span>
+
+                </span>
+
+                <span
+                  id="pmContentCounter"
+                  class="pm-counter">
+                  0 / 30000
+                </span>
+
+              </div>
+
+              <textarea
+                id="pmContent"
+                class="pm-content-editor"
+                rows="12"
+                maxlength="30000"
+                spellcheck="false"
+                placeholder="请输入模板内容，例如：
+
+请使用{{编程语言|JavaScript}}开发一个{{项目名称}}。
+
+具体要求：{{功能要求}}"></textarea>
+
+              <div
+                class="pm-hint"
+                style="margin-top:10px">
+
+                普通变量：
+
+                <span class="pm-code-example">
+                  {{变量名称}}
+                </span>
+
+                <br>
+
+                带默认值：
+
+                <span class="pm-code-example">
+                  {{变量名称|默认内容}}
+                </span>
+
+              </div>
+
+              <div class="pm-variable-insert">
+
+                <div class="pm-panel-heading">
+                  快速插入动态变量
+                </div>
+
+                <div class="pm-field-row">
+
+                  <div class="pm-field">
+
+                    <label for="pmVariableName">
+                      变量名称
+                    </label>
+
+                    <input
+                      id="pmVariableName"
+                      class="input"
+                      type="text"
+                      maxlength="60"
+                      placeholder="例如：主题">
+
+                  </div>
+
+                  <div class="pm-field">
+
+                    <label for="pmVariableDefault">
+                      默认值（可选）
+                    </label>
+
+                    <input
+                      id="pmVariableDefault"
+                      class="input"
+                      type="text"
+                      maxlength="500"
+                      placeholder="例如：人工智能">
+
+                  </div>
+
+                </div>
+
+                <button
+                  id="pmInsertVariable"
+                  class="btn btn-primary btn-sm"
+                  type="button">
+                  ＋ 插入到光标位置
+                </button>
+
+              </div>
+
+              <div
+                id="pmVariablePreview"
+                class="pm-variable-preview">
+              </div>
+
+            </section>
+
+          </div>
+
+          <!-- 右侧实时预览 -->
+
+          <div class="pm-column">
+
+            <section class="pm-panel">
+
+              <div class="pm-panel-heading">
+                ③ 卡片实时预览
+              </div>
+
+              <div class="pm-preview-card">
+
+                <div
+                  id="pmPreviewArt"
+                  class="pm-preview-art">
+
+                  <span
+                    id="pmPreviewIcon"
+                    class="pm-preview-icon">
+                    ✦
+                  </span>
+
+                  <span
+                    id="pmPreviewCategory"
+                    class="pm-preview-category">
+                    AI 对话
+                  </span>
+
+                </div>
+
+                <div class="pm-preview-body">
+
+                  <h4 id="pmPreviewTitle">
+                    新建个人模板
+                  </h4>
+
+                  <p id="pmPreviewDescription">
+                    模板描述将在这里显示。
+                  </p>
+
+                  <div
+                    id="pmPreviewTags"
+                    class="pm-tags-preview">
+                  </div>
+
+                  <div
+                    id="pmPreviewContent"
+                    class="pm-preview-snippet">
+                    输入提示词后实时显示预览…
+                  </div>
+
+                </div>
+
+              </div>
+
+            </section>
+
+            <section class="pm-panel">
+
+              <div class="pm-panel-heading">
+                ④ 选择模板图标
+              </div>
+
+              <div
+                id="pmIconGrid"
+                class="pm-icon-grid">
+              </div>
+
+            </section>
+
+            <section class="pm-panel">
+
+              <div class="pm-panel-heading">
+                ⑤ 选择模板配色
+              </div>
+
+              <div
+                id="pmColorGrid"
+                class="pm-color-grid">
+              </div>
+
+            </section>
+
+            <section class="pm-panel">
+
+              <div class="pm-panel-heading">
+
+                <span>
+                  ⑥ 已识别变量
+                </span>
+
+                <span
+                  id="pmVariableCount"
+                  class="chip chip-accent">
+                  0 个
+                </span>
+
+              </div>
+
+              <div
+                id="pmVariableList"
+                class="pm-variable-list">
+              </div>
+
+            </section>
+
+          </div>
+
+        </div>
+
+        <footer class="pm-dialog-footer">
+
+          <div
+            id="pmEditorStatus"
+            class="pm-status"
+            role="status">
+          </div>
+
+          <div class="pm-inline">
+
+            <button
+              id="pmCancelEdit"
+              type="button"
+              class="btn">
+              取消
+            </button>
+
+            <button
+              id="pmSaveAndUse"
+              type="button"
+              class="btn">
+              保存并使用
+            </button>
+
+            <button
+              id="pmSave"
+              type="button"
+              class="btn btn-primary">
+              保存模板
+            </button>
+
+          </div>
+
+        </footer>
+
+      </div>
+
+    </dialog>
+
+  </template>
+
+  <!-- ================================================================
+       12. 数据管理工具栏
+       ================================================================ -->
+
+  <template id="pmStorageTemplate">
+
+    <div class="pm-data-toolbar">
+
+      <div class="pm-data-info">
+
+        <div class="pm-data-title">
+
+          <span id="pmStorageIcon">◈</span>
+
+          <span id="pmStorageMode">
+            本地模板存储
+          </span>
+
+        </div>
+
+        <div
+          class="pm-data-detail"
+          id="pmStorageDetail">
+          正在读取…
+        </div>
+
+        <div class="pm-storage-meter">
+
+          <div
+            id="pmStorageMeter"
+            class="pm-storage-meter-value">
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="pm-inline">
+
+        <button
+          id="pmReloadLocal"
+          class="btn btn-sm"
+          type="button">
+          ↻ 重新读取
+        </button>
+
+        <button
+          id="pmDownloadCloud"
+          class="btn btn-sm"
+          type="button"
+          disabled>
+          ↓ 云端下载
+        </button>
+
+        <button
+          id="pmUploadCloud"
+          class="btn btn-primary btn-sm"
+          type="button"
+          disabled>
+          ↑ 云端保存
+        </button>
+
+      </div>
+
+    </div>
+
+    <div
+      id="pmStorageNotice"
+      class="pm-storage-notice">
+
+      当前使用浏览器本地存储。
+      清除浏览器数据或更换设备可能无法读取原有模板，
+      建议定期导出JSON备份。
+      请勿在模板中保存密码、API密钥等敏感信息。
+
+    </div>
+
+    <input
+      type="file"
+      id="pmImportFile"
+      class="hidden"
+      accept=".json,application/json">
+
+  </template>
+
+  <!-- ================================================================
+       13. 导入确认模板
+       ================================================================ -->
+
+  <template id="pmImportTemplate">
+
+    <dialog
+      id="pmImportDialog"
+      class="pm-dialog"
+      aria-labelledby="pmImportTitle"
+      style="width:min(700px,95vw)">
+
+      <div class="pm-dialog-shell">
+
+        <header class="pm-dialog-header">
+
+          <div class="pm-dialog-heading">
+
+            <div class="pm-dialog-icon">
+              ↓
+            </div>
+
+            <div>
+
+              <h3
+                id="pmImportTitle"
+                class="pm-dialog-title">
+                导入提示词模板
+              </h3>
+
+              <div
+                id="pmImportFilename"
+                class="pm-dialog-subtitle">
+              </div>
+
+            </div>
+
+          </div>
+
+          <button
+            id="pmCloseImport"
+            type="button"
+            class="btn btn-icon">
+            ✕
+          </button>
+
+        </header>
+
+        <div class="pm-import-body">
+
+          <div class="pm-import-stats">
+
+            <div class="pm-import-stat">
+
+              <span class="pm-hint">
+                可导入
+              </span>
+
+              <strong
+                id="pmImportValid"
+                style="color:var(--success)">
+                0
+              </strong>
+
+            </div>
+
+            <div class="pm-import-stat">
+
+              <span class="pm-hint">
+                重复模板
+              </span>
+
+              <strong
+                id="pmImportDuplicate"
+                style="color:var(--warning)">
+                0
+              </strong>
+
+            </div>
+
+            <div class="pm-import-stat">
+
+              <span class="pm-hint">
+                格式错误
+              </span>
+
+              <strong
+                id="pmImportInvalid"
+                style="color:var(--danger)">
+                0
+              </strong>
+
+            </div>
+
+          </div>
+
+          <div
+            id="pmImportList"
+            class="pm-import-list">
+          </div>
+
+          <div class="pm-hint">
+
+            导入时将自动跳过重复内容和格式错误的模板，
+            不会覆盖当前已有的个人模板。
+
+          </div>
+
+          <div
+            id="pmImportStatus"
+            class="pm-status"
+            role="status">
+          </div>
+
+        </div>
+
+        <footer class="pm-dialog-footer">
+
+          <button
+            id="pmCancelImport"
+            class="btn"
+            type="button">
+            取消
+          </button>
+
+          <button
+            id="pmConfirmImport"
+            class="btn btn-primary"
+            type="button">
+            确认导入
+          </button>
+
+        </footer>
+
+      </div>
+
+    </dialog>
+
+  </template>
+
+  <script>
+    (() => {
+
+      "use strict";
+
+      /* ================================================================
+         14. 模块检查
+         ================================================================ */
+
+      const studio = window.ParallelStudio;
+
+      const ai = window.ParallelAI;
+
+      const prompts = window.ParallelPrompts;
+
+      if (!studio || !ai || !prompts) {
+
+        console.error(
+          "第7.2段加载失败：请先添加第2、3和7.1段。"
+        );
+
+        return;
+
+      }
+
+      /* ================================================================
+         15. 模板管理配置
+         ================================================================ */
+
+      const CONFIG = Object.freeze({
+
+        storagePrefix:
+          "pai_prompt_library_v1_",
+
+        schemaVersion: 1,
+
+        maxTemplates: 300,
+
+        maxTitleLength: 100,
+
+        maxDescriptionLength: 300,
+
+        maxContentLength: 30000,
+
+        maxTags: 10,
+
+        maxTagLength: 25,
+
+        maxVariables: 50,
+
+        maxImportBytes:
+          2 * 1024 * 1024,
+
+        maxLocalBytes:
+          2 * 1024 * 1024,
+
+        maxImportItems: 300,
+
+        /*
+         * 后端模板接口完成后再启用。
+         * 启用前不会发出云端请求。
+         */
+
+        cloudEnabled: false,
+
+        cloudEndpoint:
+          "/api/library/templates"
+
+      });
+
+      const ICONS = [
+
+        "✦",
+
+        "✧",
+
+        "◇",
+
+        "◈",
+
+        "◆",
+
+        "◎",
+
+        "⌘",
+
+        "⚙",
+
+        "✎",
+
+        "▤",
+
+        "▥",
+
+        "▦",
+
+        "▧",
+
+        "⇄",
+
+        "△",
+
+        "◷",
+
+        "✉",
+
+        "★",
+
+        "☀",
+
+        "☾",
+
+        "山",
+
+        "墨",
+
+        "Aa",
+
+        "∞"
+
+      ];
+
+      const GRADIENTS =
+        prompts.getGradients();
+
+      const CATEGORIES = [
+
+        "chat",
+
+        "image",
+
+        "parallel"
+
+      ];
+
+      /* ================================================================
+         16. 通用工具
+         ================================================================ */
+
+      function create(
+        tag,
+        className = "",
+        text = null
+      ) {
+
+        const element =
+          document.createElement(tag);
+
+        if (className) {
+          element.className = className;
+        }
+
+        if (text !== null) {
+
+          element.textContent =
+            String(text);
+
+        }
+
+        return element;
+
+      }
+
+      function makeButton(
+        text,
+        handler,
+        className = "btn btn-sm"
+      ) {
+
+        const element = create(
+
+          "button",
+
+          className,
+
+          text
+
+        );
+
+        element.type = "button";
+
+        element.addEventListener(
+          "click",
+          handler
+        );
+
+        return element;
+
+      }
+
+      function generateTemplateId() {
+
+        return ai.generateId(
+          "personal-template"
+        );
+
+      }
+
+      function getDateStamp() {
+
+        return new Date()
+
+          .toISOString()
+
+          .replace(/[:.]/g, "-");
+
+      }
+
+      function formatBytes(size) {
+
+        if (size >= 1024 * 1024) {
+
+          return (
+
+            size /
+            1024 /
+            1024
+
+          ).toFixed(2) + " MB";
+
+        }
+
+        if (size >= 1024) {
+
+          return (
+
+            size / 1024
+
+          ).toFixed(1) + " KB";
+
+        }
+
+        return `${size} B`;
+
+      }
+
+      function byteSize(value) {
+
+        return new Blob([
+
+          String(value)
+
+        ]).size;
+
+      }
+
+      function normalizeText(value) {
+
+        return String(value || "")
+
+          .normalize("NFKC")
+
+          .replace(/\s+/g, " ")
+
+          .trim()
+
+          .toLowerCase();
+
+      }
+
+      function templateSignature(item) {
+
+        return [
+
+          item.category,
+
+          normalizeText(
+            item.title
+          ),
+
+          normalizeText(
+            item.content
+          )
+
+        ].join("\u0000");
+
+      }
+
+      function parseTags(value) {
+
+        const items = Array.isArray(value)
+
+          ? value
+
+          : String(value || "")
+              .split(/[,，、;；\n]/);
+
+        const tags = [];
+
+        const seen = new Set();
+
+        for (const raw of items) {
+
+          if (
+            typeof raw !== "string"
+          ) {
+            continue;
+          }
+
+          const tag = raw
+
+            .trim()
+
+            .slice(
+              0,
+              CONFIG.maxTagLength
+            );
+
+          if (!tag) continue;
+
+          const key =
+            normalizeText(tag);
+
+          if (seen.has(key)) {
+            continue;
+          }
+
+          seen.add(key);
+
+          tags.push(tag);
+
+          if (
+            tags.length >= CONFIG.maxTags
+          ) {
+            break;
+          }
+
+        }
+
+        return tags;
+
+      }
+
+      function getFreshState() {
+
+        return {
+
+          version:
+            CONFIG.schemaVersion,
+
+          revision: 0,
+
+          updatedAt: null,
+
+          templates: [],
+
+          favorites: [],
+
+          usage: []
+
+        };
+
+      }
+
+      /* ================================================================
+         17. 个人模板合法性检查
+         ================================================================ */
+
+      function validateTemplate(raw) {
+
+        if (
+
+          !raw ||
+
+          typeof raw !== "object" ||
+
+          Array.isArray(raw)
+
+        ) {
+
+          throw new Error(
+            "模板不是有效对象。"
+          );
+
+        }
+
+        if (
+          typeof raw.title !== "string"
+        ) {
+
+          throw new Error(
+            "缺少模板名称。"
+          );
+
+        }
+
+        if (
+          typeof raw.content !== "string"
+        ) {
+
+          throw new Error(
+            "缺少提示词内容。"
+          );
+
+        }
+
+        const title =
+          raw.title.trim();
+
+        const content =
+          raw.content.trim();
+
+        if (!title) {
+
+          throw new Error(
+            "模板名称不能为空。"
+          );
+
+        }
+
+        if (
+          title.length >
+          CONFIG.maxTitleLength
+        ) {
+
+          throw new Error(
+            "模板名称不能超过100个字符。"
+          );
+
+        }
+
+        if (!content) {
+
+          throw new Error(
+            "模板内容不能为空。"
+          );
+
+        }
+
+        if (
+          content.length >
+          CONFIG.maxContentLength
+        ) {
+
+          throw new Error(
+            "模板内容不能超过30000个字符。"
+          );
+
+        }
+
+        if (
+          !CATEGORIES.includes(raw.category)
+        ) {
+
+          throw new Error(
+            "模板分类无效。"
+          );
+
+        }
+
+        const variables =
+          prompts.extractVariables(content);
+
+        if (
+
+          variables.length >
+          CONFIG.maxVariables
+
+        ) {
+
+          throw new Error(
+            "单个模板最多允许50个不同变量。"
+          );
+
+        }
+
+        const colorIndex =
+          Number(raw.colorIndex);
+
+        const validColor =
+
+          Number.isInteger(colorIndex) &&
+
+          colorIndex >= 0 &&
+
+          colorIndex < GRADIENTS.length;
+
+        const item = {
+
+          id:
+
+            typeof raw.id === "string" &&
+
+            /^[A-Za-z0-9_-]{1,150}$/.test(
+              raw.id
+            ) &&
+
+            !raw.id.startsWith("builtin-")
+
+              ? raw.id
+
+              : generateTemplateId(),
+
+          title,
+
+          content,
+
+          category:
+            raw.category,
+
+          description:
+
+            typeof raw.description === "string"
+
+              ? raw.description
+                  .trim()
+                  .slice(
+                    0,
+                    CONFIG.maxDescriptionLength
+                  )
+
+              : "",
+
+          icon:
+
+            ICONS.includes(raw.icon)
+
+              ? raw.icon
+
+              : "✦",
+
+          colorIndex:
+
+            validColor
+              ? colorIndex
+              : 0,
+
+          tags:
+
+            parseTags(raw.tags),
+
+          builtin: false,
+
+          usageCount:
+
+            Number.isSafeInteger(raw.usageCount)
+
+              ? Math.max(
+                  0,
+                  raw.usageCount
+                )
+
+              : 0,
+
+          createdAt:
+
+            Number.isFinite(
+              Date.parse(raw.createdAt)
+            )
+
+              ? new Date(
+                  raw.createdAt
+                ).toISOString()
+
+              : new Date().toISOString(),
+
+          updatedAt:
+
+            Number.isFinite(
+              Date.parse(raw.updatedAt)
+            )
+
+              ? new Date(
+                  raw.updatedAt
+                ).toISOString()
+
+              : new Date().toISOString()
+
+        };
+
+        return item;
+
+      }
+
+      /* ================================================================
+         18. 本地数据结构检查
+         ================================================================ */
+
+      function normalizeState(raw) {
+
+        const state =
+          getFreshState();
+
+        if (
+
+          !raw ||
+
+          typeof raw !== "object" ||
+
+          raw.version !== CONFIG.schemaVersion
+
+        ) {
+
+          throw new Error(
+            "模板数据版本不兼容。"
+          );
+
+        }
+
+        if (!Array.isArray(raw.templates)) {
+
+          throw new Error(
+            "模板数据格式异常。"
+          );
+
+        }
+
+        if (
+
+          raw.templates.length >
+          CONFIG.maxTemplates
+
+        ) {
+
+          throw new Error(
+            "模板数量超过允许的上限。"
+          );
+
+        }
+
+        const ids = new Set();
+
+        for (const rawItem of raw.templates) {
+
+          const item =
+            validateTemplate(rawItem);
+
+          if (ids.has(item.id)) {
+
+            throw new Error(
+              "模板数据中存在重复标识。"
+            );
+
+          }
+
+          ids.add(item.id);
+
+          state.templates.push(item);
+
+        }
+
+        const allowedIds = new Set([
+
+          ...ids,
+
+          ...prompts
+            .getBuiltins()
+            .map((item) => item.id)
+
+        ]);
+
+        state.favorites = Array.isArray(
+          raw.favorites
+        )
+
+          ? Array.from(
+
+              new Set(
+
+                raw.favorites.filter(
+
+                  (id) =>
+                    allowedIds.has(id)
+
+                )
+
+              )
+
+            )
+
+          : [];
+
+        state.usage = Array.isArray(
+          raw.usage
+        )
+
+          ? raw.usage
+
+              .filter(
+
+                (item) =>
+
+                  item &&
+
+                  allowedIds.has(item.id) &&
+
+                  Number.isSafeInteger(
+                    item.count
+                  ) &&
+
+                  item.count >= 0
+
+              )
+
+              .slice(
+                0,
+                CONFIG.maxTemplates + 100
+              )
+
+              .map(
+
+                (item) => ({
+
+                  id: item.id,
+
+                  count: item.count
+
+                })
+
+              )
+
+          : [];
+
+        state.updatedAt =
+          raw.updatedAt || null;
+
+        state.revision =
+          Number.isSafeInteger(raw.revision)
+
+            ? raw.revision
+
+            : 0;
+
+        return state;
+
+      }
+
+      /* ================================================================
+         19. 模板管理器
+         ================================================================ */
+
+      class PersonalPromptManager {
+
+        constructor(library) {
+
+          this.library = library;
+
+          this.uid = String(
+            library.uid ?? ""
+          );
+
+          this.storageKey =
+
+            CONFIG.storagePrefix +
+
+            encodeURIComponent(
+              this.uid
+            );
+
+          this.events =
+            new AbortController();
+
+          this.disposed = false;
+
+          this.editingId = null;
+
+          this.selectedIcon = "✦";
+
+          this.selectedColor = 0;
+
+          this.pendingImport = [];
+
+          this.localRevision = 0;
+
+          this.localAvailable = true;
+
+          this.storageConflict = false;
+
+          this.cloudBusy = false;
+
+          this.cloudRevision = null;
+
+          this.cloudController = null;
+
+          this.initialEditorSnapshot = "";
+
+          this.originalCreateCard =
+            library.createCard;
+
+          this.initialize();
+
+        }
+
+        find(id) {
+
+          return this.library.find(id);
+
+        }
+
+        listen(target, event, callback) {
+
+          if (!target) return;
+
+          target.addEventListener(
+
+            event,
+
+            callback,
+
+            {
+
+              signal:
+                this.events.signal
+
+            }
+
+          );
+
+        }
+
+        isCurrent() {
+
+          return (
+
+            !this.disposed &&
+
+            this.library.isCurrent() &&
+
+            String(
+              studio.getState().user?.uid
+            ) === this.uid
+
+          );
+
+        }
+
+        initialize() {
+
+          this.mountTemplates();
+
+          this.installBuiltinActions();
+
+          this.bindEvents();
+
+          this.renderIconGrid();
+
+          this.renderColorGrid();
+
+          this.enableControls();
+
+          this.loadLocal();
+
+        }
+
+        /* ==============================================================
+           20. 挂载编辑器与数据管理工具栏
+           ============================================================== */
+
+        mountTemplates() {
+
+          const editor =
+            document.getElementById(
+              "pmEditorTemplate"
+            );
+
+          const importer =
+            document.getElementById(
+              "pmImportTemplate"
+            );
+
+          const storage =
+            document.getElementById(
+              "pmStorageTemplate"
+            );
+
+          const mount = this.find(
+            "ptManagementMount"
+          );
+
+          mount.replaceChildren(
+
+            editor.content.cloneNode(true),
+
+            importer.content.cloneNode(true)
+
+          );
+
+          const existing = this.find(
+            "pmStorageContainer"
+          );
+
+          existing?.remove();
+
+          const container = create(
+            "div",
+            "",
+            null
+          );
+
+          container.id =
+            "pmStorageContainer";
+
+          container.style.display =
+            "grid";
+
+          container.style.gap =
+            "10px";
+
+          container.appendChild(
+
+            storage.content.cloneNode(true)
+
+          );
+
+          const stats =
+            this.library.root.querySelector(
+              ".pt-stats"
+            );
+
+          stats.after(container);
+
+        }
+
+        enableControls() {
+
+          this.find(
+            "ptCreateButton"
+          ).disabled = false;
+
+          this.find(
+            "ptImportButton"
+          ).disabled = false;
+
+          this.find(
+            "ptExportButton"
+          ).disabled = false;
+
+          this.find(
+            "pmDownloadCloud"
+          ).disabled =
+            !CONFIG.cloudEnabled;
+
+          this.find(
+            "pmUploadCloud"
+          ).disabled =
+            !CONFIG.cloudEnabled;
+
+          if (!CONFIG.cloudEnabled) {
+
+            this.find(
+              "pmDownloadCloud"
+            ).title =
+              "等待后端云端模板接口接入";
+
+            this.find(
+              "pmUploadCloud"
+            ).title =
+              "等待后端云端模板接口接入";
+
+          }
+
+        }
+
+        /* ==============================================================
+           21. 本地存储
+           ============================================================== */
+
+        getSnapshot() {
+
+          return {
+
+            version:
+              CONFIG.schemaVersion,
+
+            revision:
+              this.localRevision,
+
+            updatedAt:
+              new Date().toISOString(),
+
+            templates:
+
+              structuredClone(
+                this.library.personalTemplates
+              ),
+
+            favorites:
+
+              Array.from(
+                this.library.favorites
+              ),
+
+            usage:
+
+              Array.from(
+                this.library.usage.entries()
+              ).map(
+
+                ([id, count]) => ({
+
+                  id,
+
+                  count
+
+                })
+
+              )
+
+          };
+
+        }
+
+        applySnapshot(state) {
+
+          this.localRevision =
+            state.revision || 0;
+
+          this.library.personalTemplates =
+            structuredClone(
+              state.templates || []
+            );
+
+          this.library.favorites =
+            new Set(
+              state.favorites || []
+            );
+
+          this.library.usage = new Map(
+
+            (state.usage || []).map(
+
+              (item) => [
+
+                item.id,
+
+                item.count
+
+              ]
+
+            )
+
+          );
+
+          this.library.render();
+
+          this.library.refreshFavoriteButton();
+
+          this.updateStorageInfo();
+
+        }
+
+        loadLocal(showNotice = false) {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          if (!this.uid) {
+
+            this.localAvailable = false;
+
+            this.showStorageError(
+              "缺少账户UID，当前只能临时使用模板。"
+            );
+
+            return;
+
+          }
+
+          try {
+
+            const raw =
+              localStorage.getItem(
+                this.storageKey
+              );
+
+            const snapshot = raw
+
+              ? normalizeState(
+                  JSON.parse(raw)
+                )
+
+              : getFreshState();
+
+            this.localAvailable = true;
+
+            this.storageConflict = false;
+
+            this.applySnapshot(snapshot);
+
+            this.library.setStorageStatus(
+
+              "已读取本机保存的模板",
+
+              "success"
+
+            );
+
+            this.find(
+              "pmStorageMode"
+            ).textContent =
+              "本地模板存储";
+
+            this.find(
+              "pmStorageNotice"
+            ).textContent =
+
+              "当前模板、收藏及使用次数保存在此浏览器中。" +
+
+              "请定期导出JSON备份，不要在模板中存放敏感信息。";
+
+            if (showNotice) {
+
+              studio.showToast(
+                "已重新读取本地模板。",
+                "success"
+              );
+
+            }
+
+          } catch {
+
+            this.localAvailable = false;
+
+            this.showStorageError(
+
+              "本地存储不可用或已有数据格式异常。" +
+
+              "为避免覆盖旧数据，本次不会自动写入。" +
+
+              "新修改暂时保留在页面中，请及时导出。"
+
+            );
+
+          }
+
+        }
+
+        saveLocal() {
+
+          if (!this.isCurrent()) {
+            return false;
+          }
+
+          if (
+
+            !this.localAvailable ||
+
+            this.storageConflict ||
+
+            !this.uid
+
+          ) {
+
+            this.library.setStorageStatus(
+
+              "尚未保存，请导出备份或处理存储冲突。",
+
+              "warning"
+
+            );
+
+            return false;
+
+          }
+
+          try {
+
+            const existing =
+              localStorage.getItem(
+                this.storageKey
+              );
+
+            const currentRevision = existing
+
+              ? normalizeState(
+                  JSON.parse(existing)
+                ).revision
+
+              : 0;
+
+            if (
+
+              currentRevision !==
+              this.localRevision
+
+            ) {
+
+              this.storageConflict = true;
+
+              this.showStorageError(
+
+                "其他浏览器标签页已经修改了模板。" +
+
+                "请先导出本页备份，再点击重新读取。"
+
+              );
+
+              return false;
+
+            }
+
+            const state =
+              this.getSnapshot();
+
+            state.revision =
+              this.localRevision + 1;
+
+            const serialized =
+              JSON.stringify(state);
+
+            const bytes =
+              byteSize(serialized);
+
+            if (
+              bytes > CONFIG.maxLocalBytes
+            ) {
+
+              this.showStorageError(
+
+                "模板数据已超过当前2 MB限制。" +
+
+                "请导出备份并清理不需要的模板。"
+
+              );
+
+              return false;
+
+            }
+
+            localStorage.setItem(
+
+              this.storageKey,
+
+              serialized
+
+            );
+
+            this.localRevision =
+              state.revision;
+
+            this.library.setStorageStatus(
+
+              "✓ 已保存至本机",
+
+              "success"
+
+            );
+
+            this.updateStorageInfo();
+
+            return true;
+
+          } catch {
+
+            this.showStorageError(
+
+              "浏览器本地存储写入失败。" +
+
+              "请检查存储空间并及时导出备份。"
+
+            );
+
+            return false;
+
+          }
+
+        }
+
+        showStorageError(message) {
+
+          this.library.setStorageStatus(
+
+            "本地保存异常",
+
+            "warning"
+
+          );
+
+          const notice = this.find(
+            "pmStorageNotice"
+          );
+
+          if (notice) {
+
+            notice.textContent =
+              message;
+
+          }
+
+        }
+
+        updateStorageInfo() {
+
+          const snapshot =
+            this.getSnapshot();
+
+          const bytes = byteSize(
+            JSON.stringify(snapshot)
+          );
+
+          const percentage = Math.min(
+
+            100,
+
+            bytes /
+              CONFIG.maxLocalBytes *
+              100
+
+          );
+
+          this.find(
+            "pmStorageDetail"
+          ).textContent =
+
+            `${snapshot.templates.length}/${CONFIG.maxTemplates} 个个人模板` +
+
+            ` · ${formatBytes(bytes)}` +
+
+            ` / ${formatBytes(CONFIG.maxLocalBytes)}`;
+
+          const meter = this.find(
+            "pmStorageMeter"
+          );
+
+          meter.style.width =
+            `${percentage}%`;
+
+          meter.style.background =
+            percentage >= 90
+
+              ? "var(--danger)"
+
+              : percentage >= 70
+
+                ? "var(--warning)"
+
+                : "var(--accent-grad)";
+
+        }
+
+        /* ==============================================================
+           22. 编辑器图标选择
+           ============================================================== */
+
+        renderIconGrid() {
+
+          const grid = this.find(
+            "pmIconGrid"
+          );
+
+          grid.replaceChildren();
+
+          for (const icon of ICONS) {
+
+            const option = makeButton(
+
+              icon,
+
+              () => {
+
+                this.selectedIcon =
+                  icon;
+
+                this.updateIconSelection();
+
+                this.updatePreview();
+
+              },
+
+              "pm-icon-option"
+
+            );
+
+            option.dataset.icon =
+              icon;
+
+            option.setAttribute(
+
+              "aria-label",
+
+              `使用图标${icon}`
+
+            );
+
+            grid.appendChild(option);
+
+          }
+
+          this.updateIconSelection();
+
+        }
+
+        updateIconSelection() {
+
+          const buttons =
+            this.library.all(
+              ".pm-icon-option"
+            );
+
+          for (const element of buttons) {
+
+            const selected =
+
+              element.dataset.icon ===
+              this.selectedIcon;
+
+            element.classList.toggle(
+
+              "active",
+
+              selected
+
+            );
+
+            element.setAttribute(
+
+              "aria-pressed",
+
+              String(selected)
+
+            );
+
+          }
+
+        }
+
+        renderColorGrid() {
+
+          const grid = this.find(
+            "pmColorGrid"
+          );
+
+          grid.replaceChildren();
+
+          GRADIENTS.forEach(
+
+            (gradient, index) => {
+
+              const option = makeButton(
+
+                "",
+
+                () => {
+
+                  this.selectedColor =
+                    index;
+
+                  this.updateColorSelection();
+
+                  this.updatePreview();
+
+                },
+
+                "pm-color-option"
+
+              );
+
+              option.dataset.color =
+                String(index);
+
+              option.style.background =
+                gradient;
+
+              option.setAttribute(
+
+                "aria-label",
+
+                `选择配色${index + 1}`
+
+              );
+
+              grid.appendChild(option);
+
+            }
+
+          );
+
+          this.updateColorSelection();
+
+        }
+
+        updateColorSelection() {
+
+          const buttons =
+            this.library.all(
+              ".pm-color-option"
+            );
+
+          for (const element of buttons) {
+
+            const selected =
+
+              Number(
+                element.dataset.color
+              ) === this.selectedColor;
+
+            element.classList.toggle(
+
+              "active",
+
+              selected
+
+            );
+
+            element.textContent =
+              selected ? "✓" : "";
+
+            element.setAttribute(
+
+              "aria-pressed",
+
+              String(selected)
+
+            );
+
+          }
+
+        }
+
+        /* ==============================================================
+           23. 创建、编辑、复制模板
+           ============================================================== */
+
+        createTemplate() {
+
+          if (
+
+            this.library.personalTemplates.length >=
+
+            CONFIG.maxTemplates
+
+          ) {
+
+            studio.showToast(
+
+              `个人模板已达到${CONFIG.maxTemplates}个上限。`,
+
+              "warning"
+
+            );
+
+            return;
+
+          }
+
+          this.openEditor();
+
+        }
+
+        editTemplate(id) {
+
+          const item =
+            this.library.getTemplate(id);
+
+          if (!item || item.builtin) {
+
+            studio.showToast(
+              "内置模板请先复制为个人模板。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          this.openEditor(
+            item,
+            "edit"
+          );
+
+        }
+
+        duplicateTemplate(id) {
+
+          const item =
+            this.library.getTemplate(id);
+
+          if (!item) {
+            return;
+          }
+
+          if (
+
+            this.library.personalTemplates.length >=
+
+            CONFIG.maxTemplates
+
+          ) {
+
+            studio.showToast(
+              "个人模板数量已达到上限。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          const copy = {
+
+            ...structuredClone(item),
+
+            id: null,
+
+            builtin: false,
+
+            usageCount: 0,
+
+            title:
+
+              this.generateUniqueTitle(
+                item.title
+              )
+
+          };
+
+          this.openEditor(
+            copy,
+            "duplicate"
+          );
+
+        }
+
+        generateUniqueTitle(title) {
+
+          const original = String(
+            title || "未命名模板"
+          ).slice(0, 85);
+
+          const names = new Set(
+
+            this.library
+              .getAllTemplates()
+              .map(
+                (item) =>
+                  normalizeText(item.title)
+              )
+
+          );
+
+          let index = 1;
+
+          let next =
+            `${original} - 副本`;
+
+          while (
+            names.has(
+              normalizeText(next)
+            )
+          ) {
+
+            index++;
+
+            next =
+              `${original} - 副本 ${index}`;
+
+          }
+
+          return next.slice(
+            0,
+            CONFIG.maxTitleLength
+          );
+
+        }
+
+        openEditor(
+          item = null,
+          mode = "create"
+        ) {
+
+          this.editingId =
+            mode === "edit"
+              ? item.id
+              : null;
+
+          const titles = {
+
+            create: "创建个人模板",
+
+            edit: "编辑个人模板",
+
+            duplicate: "复制为个人模板"
+
+          };
+
+          this.find(
+            "pmEditorTitle"
+          ).textContent =
+            titles[mode] ||
+            titles.create;
+
+          this.find(
+            "pmTitle"
+          ).value =
+            item?.title || "";
+
+          this.find(
+            "pmDescription"
+          ).value =
+            item?.description || "";
+
+          this.find(
+            "pmContent"
+          ).value =
+            item?.content || "";
+
+          this.find(
+            "pmCategory"
+          ).value =
+            item?.category ||
+
+            (
+
+              CATEGORIES.includes(
+                this.library.category
+              )
+
+                ? this.library.category
+
+                : "chat"
+
+            );
+
+          this.find(
+            "pmTags"
+          ).value =
+            (item?.tags || []).join("，");
+
+          this.find(
+            "pmVariableName"
+          ).value = "";
+
+          this.find(
+            "pmVariableDefault"
+          ).value = "";
+
+          this.selectedIcon =
+            ICONS.includes(item?.icon)
+
+              ? item.icon
+
+              : "✦";
+
+          this.selectedColor =
+            Number.isInteger(
+              item?.colorIndex
+            )
+
+              ? item.colorIndex
+
+              : 0;
+
+          this.updateIconSelection();
+
+          this.updateColorSelection();
+
+          this.setEditorStatus("");
+
+          this.updatePreview();
+
+          this.initialEditorSnapshot =
+            JSON.stringify(
+              this.readEditor()
+            );
+
+          const dialog = this.find(
+            "pmEditorDialog"
+          );
+
+          if (!dialog.open) {
+
+            dialog.showModal();
+
+          }
+
+          this.find(
+            "pmTitle"
+          ).focus();
+
+        }
+
+        readEditor() {
+
+          return {
+
+            title:
+
+              this.find(
+                "pmTitle"
+              ).value.trim(),
+
+            description:
+
+              this.find(
+                "pmDescription"
+              ).value.trim(),
+
+            category:
+
+              this.find(
+                "pmCategory"
+              ).value,
+
+            content:
+
+              this.find(
+                "pmContent"
+              ).value.trim(),
+
+            tags:
+
+              parseTags(
+
+                this.find(
+                  "pmTags"
+                ).value
+
+              ),
+
+            icon:
+              this.selectedIcon,
+
+            colorIndex:
+              this.selectedColor
+
+          };
+
+        }
+
+        closeEditor(force = false) {
+
+          const dialog = this.find(
+            "pmEditorDialog"
+          );
+
+          if (!dialog.open) {
+            return;
+          }
+
+          const changed =
+
+            JSON.stringify(
+              this.readEditor()
+            ) !== this.initialEditorSnapshot;
+
+          if (
+
+            changed &&
+
+            !force &&
+
+            !window.confirm(
+              "存在尚未保存的修改，确定放弃吗？"
+            )
+
+          ) {
+            return;
+          }
+
+          dialog.close();
+
+          this.editingId = null;
+
+          this.initialEditorSnapshot = "";
+
+        }
+
+        setEditorStatus(
+          text,
+          type = ""
+        ) {
+
+          const element = this.find(
+            "pmEditorStatus"
+          );
+
+          element.textContent =
+            String(text || "");
+
+          element.className =
+            `pm-status ${type}`.trim();
+
+        }
+
+        /* ==============================================================
+           24. 保存个人模板
+           ============================================================== */
+
+        saveTemplate(useAfter = false) {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          try {
+
+            const fields =
+              this.readEditor();
+
+            const existing = this.editingId
+
+              ? this.library.getTemplate(
+                  this.editingId
+                )
+
+              : null;
+
+            if (
+              this.editingId &&
+              !existing
+            ) {
+
+              throw new Error(
+                "原模板已不存在，请重新打开编辑器。"
+              );
+
+            }
+
+            if (
+
+              !existing &&
+
+              this.library.personalTemplates.length >=
+
+                CONFIG.maxTemplates
+
+            ) {
+
+              throw new Error(
+                "个人模板数量已达到上限。"
+              );
+
+            }
+
+            const now =
+              new Date().toISOString();
+
+            const item = validateTemplate({
+
+              ...fields,
+
+              id:
+                existing?.id ||
+                generateTemplateId(),
+
+              usageCount:
+                existing
+                  ? this.library.getUsage(
+                      existing.id
+                    )
+                  : 0,
+
+              createdAt:
+                existing?.createdAt ||
+                now,
+
+              updatedAt:
+                now
+
+            });
+
+            const signature =
+              templateSignature(item);
+
+            const duplicate =
+              this.library
+                .personalTemplates
+                .find(
+
+                  (candidate) =>
+
+                    candidate.id !== item.id &&
+
+                    templateSignature(
+                      candidate
+                    ) === signature
+
+                );
+
+            if (duplicate) {
+
+              throw new Error(
+                "已存在名称和内容完全相同的个人模板。"
+              );
+
+            }
+
+            const before =
+              this.library.personalTemplates;
+
+            const next = existing
+
+              ? before.map(
+
+                  (candidate) =>
+
+                    candidate.id === item.id
+
+                      ? item
+
+                      : candidate
+
+                )
+
+              : [
+
+                  item,
+
+                  ...before
+
+                ];
+
+            const snapshot =
+              this.getSnapshot();
+
+            snapshot.templates =
+              next;
+
+            if (
+
+              byteSize(
+                JSON.stringify(snapshot)
+              ) > CONFIG.maxLocalBytes
+
+            ) {
+
+              throw new Error(
+                "当前模板将超过存储容量，请先导出并清理部分数据。"
+              );
+
+            }
+
+            this.library.personalTemplates =
+              next;
+
+            const persisted =
+              this.saveLocal();
+
+            this.library.render();
+
+            this.updateStorageInfo();
+
+            this.closeEditor(true);
+
+            this.emitChanged(
+
+              existing
+                ? "update"
+                : "create",
+
+              item
+
+            );
+
+            studio.showToast(
+
+              persisted
+
+                ? existing
+
+                  ? "模板修改已保存。"
+
+                  : "个人模板已创建。"
+
+                : "模板已暂存于当前页面，请及时导出备份。",
+
+              persisted
+                ? "success"
+                : "warning"
+
+            );
+
+            if (useAfter) {
+
+              this.library.preferredTarget =
+                item.category;
+
+              this.library.openPreview(
+                item.id
+              );
+
+            } else {
+
+              this.library.search = "";
+
+              this.find(
+                "ptSearch"
+              ).value = "";
+
+              this.find(
+                "ptClearSearch"
+              ).classList.add("hidden");
+
+              this.library.setCategory(
+                "personal"
+              );
+
+            }
+
+          } catch (error) {
+
+            this.setEditorStatus(
+
+              error.message ||
+              "保存模板失败。",
+
+              "error"
+
+            );
+
+          }
+
+        }
+
+        /* ==============================================================
+           25. 删除个人模板
+           ============================================================== */
+
+        deleteTemplate(id) {
+
+          const item =
+            this.library.getTemplate(id);
+
+          if (
+            !item ||
+            item.builtin
+          ) {
+            return;
+          }
+
+          const confirmed =
+            window.confirm(
+
+              `确定删除个人模板“${item.title}”吗？` +
+
+              "\n\n本地删除后无法直接恢复，请确认已经备份。"
+
+            );
+
+          if (!confirmed) return;
+
+          this.library.personalTemplates =
+
+            this.library.personalTemplates.filter(
+
+              (candidate) =>
+                candidate.id !== id
+
+            );
+
+          this.library.favorites.delete(id);
+
+          this.library.usage.delete(id);
+
+          const persisted =
+            this.saveLocal();
+
+          this.library.render();
+
+          this.updateStorageInfo();
+
+          this.emitChanged(
+            "delete",
+            item
+          );
+
+          studio.showToast(
+
+            persisted
+
+              ? "个人模板已删除。"
+
+              : "仅从当前页面移除，本地存储尚未更新。",
+
+            persisted
+              ? "success"
+              : "warning"
+
+          );
+
+        }
+
+        /* ==============================================================
+           26. 模板变量快速插入
+           ============================================================== */
+
+        insertVariable() {
+
+          const name = this.find(
+            "pmVariableName"
+          ).value.trim();
+
+          const fallback = this.find(
+            "pmVariableDefault"
+          ).value.trim();
+
+          if (!name) {
+
+            this.setEditorStatus(
+              "请输入变量名称。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          if (/[{}|\r\n]/.test(name)) {
+
+            this.setEditorStatus(
+
+              "变量名称不能包含花括号、竖线或换行符。",
+
+              "error"
+
+            );
+
+            return;
+
+          }
+
+          if (/[{}\r\n]/.test(fallback)) {
+
+            this.setEditorStatus(
+
+              "默认值不能包含花括号或换行符。",
+
+              "error"
+
+            );
+
+            return;
+
+          }
+
+          const variable = fallback
+
+            ? `{{${name}|${fallback}}}`
+
+            : `{{${name}}}`;
+
+          const editor = this.find(
+            "pmContent"
+          );
+
+          const start =
+            editor.selectionStart;
+
+          const end =
+            editor.selectionEnd;
+
+          const nextLength =
+
+            editor.value.length -
+
+            (end - start) +
+
+            variable.length;
+
+          if (
+
+            nextLength >
+            CONFIG.maxContentLength
+
+          ) {
+
+            this.setEditorStatus(
+              "插入变量后将超出长度限制。",
+              "error"
+            );
+
+            return;
+
+          }
+
+          editor.setRangeText(
+
+            variable,
+
+            start,
+
+            end,
+
+            "end"
+
+          );
+
+          editor.focus();
+
+          this.find(
+            "pmVariableName"
+          ).value = "";
+
+          this.find(
+            "pmVariableDefault"
+          ).value = "";
+
+          this.setEditorStatus(
+            "变量已插入。",
+            "success"
+          );
+
+          this.updatePreview();
+
+        }
+
+        /* ==============================================================
+           27. 实时变量识别及卡片预览
+           ============================================================== */
+
+        updatePreview() {
+
+          const item =
+            this.readEditor();
+
+          this.find(
+            "pmPreviewTitle"
+          ).textContent =
+
+            item.title ||
+
+            "新建个人模板";
+
+          this.find(
+            "pmPreviewDescription"
+          ).textContent =
+
+            item.description ||
+
+            "模板描述将在这里显示。";
+
+          this.find(
+            "pmPreviewIcon"
+          ).textContent =
+
+            this.selectedIcon;
+
+          this.find(
+            "pmPreviewArt"
+          ).style.background =
+
+            GRADIENTS[
+              this.selectedColor
+            ] || GRADIENTS[0];
+
+          this.find(
+            "pmPreviewCategory"
+          ).textContent =
+
+            prompts.getCategoryName(
+              item.category
+            );
+
+          this.find(
+            "pmPreviewContent"
+          ).textContent =
+
+            item.content.slice(0, 1000) ||
+
+            "输入提示词后实时显示预览…";
+
+          const contentLength =
+            this.find(
+              "pmContent"
+            ).value.length;
+
+          const counter = this.find(
+            "pmContentCounter"
+          );
+
+          counter.textContent =
+            `${contentLength.toLocaleString("zh-CN")} / 30000`;
+
+          counter.classList.toggle(
+
+            "warning",
+
+            contentLength >
+              CONFIG.maxContentLength * 0.9
+
+          );
+
+          this.renderTags(item.tags);
+
+          this.renderVariables(
+            item.content
+          );
+
+        }
+
+        renderTags(tags) {
+
+          const editorTags = this.find(
+            "pmTagsPreview"
+          );
+
+          const previewTags = this.find(
+            "pmPreviewTags"
+          );
+
+          editorTags.replaceChildren();
+
+          previewTags.replaceChildren();
+
+          for (const tag of tags) {
+
+            const element = create(
+              "span",
+              "pm-tag-item"
+            );
+
+            const name = create(
+              "span",
+              "",
+              tag
+            );
+
+            const remove = makeButton(
+
+              "×",
+
+              () => {
+
+                const next =
+                  tags.filter(
+                    (item) =>
+                      item !== tag
+                  );
+
+                this.find(
+                  "pmTags"
+                ).value =
+                  next.join("，");
+
+                this.updatePreview();
+
+              },
+
+              "pm-tag-remove"
+
+            );
+
+            remove.setAttribute(
+
+              "aria-label",
+
+              `删除标签${tag}`
+
+            );
+
+            element.append(
+              name,
+              remove
+            );
+
+            editorTags.appendChild(
+              element
+            );
+
+            previewTags.appendChild(
+
+              create(
+                "span",
+                "pt-tag",
+                tag
+              )
+
+            );
+
+          }
+
+        }
+
+        renderVariables(content) {
+
+          const variables =
+            prompts.extractVariables(
+              content
+            );
+
+          const preview = this.find(
+            "pmVariablePreview"
+          );
+
+          const list = this.find(
+            "pmVariableList"
+          );
+
+          preview.replaceChildren();
+
+          list.replaceChildren();
+
+          this.find(
+            "pmVariableCount"
+          ).textContent =
+            `${variables.length} 个`;
+
+          if (!variables.length) {
+
+            list.appendChild(
+
+              create(
+
+                "div",
+
+                "pm-hint",
+
+                "暂未识别到动态变量。"
+
+              )
+
+            );
+
+            return;
+
+          }
+
+          for (const item of variables) {
+
+            const chip = create(
+
+              "span",
+
+              item.required
+
+                ? "pm-variable-chip"
+
+                : "pm-variable-chip optional",
+
+              `{{${item.name}}}`
+
+            );
+
+            preview.appendChild(chip);
+
+            const row = create(
+              "div",
+              "pm-variable-row"
+            );
+
+            const name = create(
+              "span",
+              "pm-variable-name",
+              item.name
+            );
+
+            const state = create(
+
+              "span",
+
+              item.required
+
+                ? "chip chip-warning"
+
+                : "chip chip-success",
+
+              item.required
+
+                ? "必填"
+
+                : "有默认值"
+
+            );
+
+            if (item.defaultValue) {
+
+              state.title =
+                item.defaultValue;
+
+            }
+
+            row.append(
+              name,
+              state
+            );
+
+            list.appendChild(row);
+
+          }
+
+        }
+
+        /* ==============================================================
+           28. 个人模板卡片扩展
+           ============================================================== */
+
+        decorateCard(item, actions) {
+
+          const area = create(
+            "div",
+            "pm-card-management"
+          );
+
+          area.append(
+
+            makeButton(
+
+              "编辑",
+
+              () => this.editTemplate(
+                item.id
+              )
+
+            ),
+
+            makeButton(
+
+              "副本",
+
+              () => this.duplicateTemplate(
+                item.id
+              )
+
+            ),
+
+            makeButton(
+
+              "导出",
+
+              () => this.exportSingle(
+                item.id
+              )
+
+            ),
+
+            makeButton(
+
+              "删除",
+
+              () => this.deleteTemplate(
+                item.id
+              ),
+
+              "btn btn-danger btn-sm"
+
+            )
+
+          );
+
+          actions.appendChild(area);
+
+        }
+
+        installBuiltinActions() {
+
+          const manager = this;
+
+          const original =
+            this.originalCreateCard;
+
+          this.library.createCard =
+            function (item) {
+
+              const card =
+                original.call(
+                  this,
+                  item
+                );
+
+              if (
+                item.builtin &&
+                manager.isCurrent()
+              ) {
+
+                const actions =
+                  card.querySelector(
+                    ".pt-card-actions"
+                  );
+
+                if (actions) {
+
+                  const area = create(
+                    "div",
+                    "pm-card-management"
+                  );
+
+                  area.appendChild(
+
+                    makeButton(
+
+                      "＋ 复制为个人模板",
+
+                      () => {
+                        manager.duplicateTemplate(
+                          item.id
+                        );
+                      }
+
+                    )
+
+                  );
+
+                  actions.appendChild(
+                    area
+                  );
+
+                }
+
+              }
+
+              return card;
+
+            };
+
+        }
+
+        /* ==============================================================
+           29. 导出模板
+           ============================================================== */
+
+        getExportData(items) {
+
+          const ids = new Set(
+
+            items.map(
+              (item) => item.id
+            )
+
+          );
+
+          return {
+
+            application:
+              "Parallel AI Studio",
+
+            type:
+              "prompt-library",
+
+            version:
+              CONFIG.schemaVersion,
+
+            exportedAt:
+              new Date().toISOString(),
+
+            templates:
+
+              items.map(
+
+                (item) => ({
+
+                  id: item.id,
+
+                  title: item.title,
+
+                  description:
+                    item.description,
+
+                  category:
+                    item.category,
+
+                  content:
+                    item.content,
+
+                  tags:
+                    [...item.tags],
+
+                  icon:
+                    item.icon,
+
+                  colorIndex:
+                    item.colorIndex,
+
+                  usageCount:
+                    this.library.getUsage(
+                      item.id
+                    ),
+
+                  favorite:
+                    this.library.favorites.has(
+                      item.id
+                    ),
+
+                  createdAt:
+                    item.createdAt,
+
+                  updatedAt:
+                    item.updatedAt
+
+                })
+
+              ),
+
+            builtinFavorites:
+
+              Array.from(
+                this.library.favorites
+              ).filter(
+
+                (id) =>
+                  id.startsWith("builtin-")
+
+              ),
+
+            builtinUsage:
+
+              Array.from(
+                this.library.usage.entries()
+              )
+
+                .filter(
+
+                  ([id]) =>
+                    id.startsWith("builtin-")
+
+                )
+
+                .map(
+
+                  ([id, count]) => ({
+
+                    id,
+
+                    count
+
+                  })
+
+                ),
+
+            count: ids.size
+
+          };
+
+        }
+
+        exportTemplates() {
+
+          const items =
+            this.library.personalTemplates;
+
+          const data =
+            this.getExportData(items);
+
+          const serialized =
+            JSON.stringify(
+              data,
+              null,
+              2
+            );
+
+          /*
+           * 如果格式化后的JSON超过导入限制，
+           * 改为紧凑格式。
+           */
+
+          const output =
+
+            byteSize(serialized) <=
+              CONFIG.maxImportBytes
+
+              ? serialized
+
+              : JSON.stringify(data);
+
+          if (
+            byteSize(output) >
+            CONFIG.maxImportBytes
+          ) {
+
+            studio.showToast(
+
+              "全部模板超过单个导入文件限制，请分别导出个人模板。",
+
+              "warning"
+
+            );
+
+            return;
+
+          }
+
+          ai.downloadText(
+
+            `Parallel-Prompts-${getDateStamp()}.json`,
+
+            output,
+
+            "application/json;charset=utf-8"
+
+          );
+
+          studio.showToast(
+
+            `已导出 ${items.length} 个个人模板及内置模板收藏信息。`,
+
+            "success"
+
+          );
+
+        }
+
+        exportSingle(id) {
+
+          const item =
+            this.library.getTemplate(id);
+
+          if (!item || item.builtin) {
+            return;
+          }
+
+          const data =
+            this.getExportData([item]);
+
+          delete data.builtinFavorites;
+
+          delete data.builtinUsage;
+
+          ai.downloadText(
+
+            `Prompt-${item.title.slice(0, 50)}.json`,
+
+            JSON.stringify(
+              data,
+              null,
+              2
+            ),
+
+            "application/json;charset=utf-8"
+
+          );
+
+          studio.showToast(
+            "模板已导出。",
+            "success"
+          );
+
+        }
+
+        /* ==============================================================
+           30. 导入JSON文件
+           ============================================================== */
+
+        importTemplates() {
+
+          this.find(
+            "pmImportFile"
+          ).click();
+
+        }
+
+        async readImportFile(file) {
+
+          if (!file) return;
+
+          if (
+
+            file.size >
+            CONFIG.maxImportBytes
+
+          ) {
+
+            studio.showToast(
+
+              "导入文件不能超过2 MB。",
+
+              "warning"
+
+            );
+
+            return;
+
+          }
+
+          if (
+            !/\.json$/i.test(file.name)
+          ) {
+
+            studio.showToast(
+
+              "请选择JSON格式文件。",
+
+              "warning"
+
+            );
+
+            return;
+
+          }
+
+          try {
+
+            const text =
+              await file.text();
+
+            if (!this.isCurrent()) {
+              return;
+            }
+
+            const parsed = JSON.parse(
+
+              text.replace(
+                /^\uFEFF/,
+                ""
+              )
+
+            );
+
+            const items =
+              Array.isArray(parsed)
+
+                ? parsed
+
+                : parsed?.templates;
+
+            if (!Array.isArray(items)) {
+
+              throw new Error(
+
+                "JSON文件中没有找到有效的templates数组。"
+
+              );
+
+            }
+
+            if (
+
+              items.length >
+              CONFIG.maxImportItems
+
+            ) {
+
+              throw new Error(
+                "单次最多导入300个模板。"
+              );
+
+            }
+
+            this.prepareImport(
+
+              items,
+
+              file.name,
+
+              parsed
+
+            );
+
+          } catch (error) {
+
+            studio.showToast(
+
+              error instanceof SyntaxError
+
+                ? "JSON文件格式错误，无法解析。"
+
+                : error.message ||
+                  "读取模板文件失败。",
+
+              "error"
+
+            );
+
+          }
+
+        }
+
+        prepareImport(
+          items,
+          filename,
+          parsed
+        ) {
+
+          const signatures = new Set(
+
+            this.library.personalTemplates.map(
+              templateSignature
+            )
+
+          );
+
+          const names = new Set(
+
+            this.library.personalTemplates.map(
+              (item) =>
+                normalizeText(item.title)
+            )
+
+          );
+
+          const accepted = [];
+
+          const rows = [];
+
+          let duplicateCount = 0;
+
+          let invalidCount = 0;
+
+          for (
+
+            let index = 0;
+
+            index < items.length;
+
+            index++
+
+          ) {
+
+            const raw = items[index];
+
+            try {
+
+              const item = validateTemplate({
+
+                ...raw,
+
+                id:
+                  generateTemplateId(),
+
+                builtin:
+                  false
+
+              });
+
+              const signature =
+                templateSignature(item);
+
+              if (
+                signatures.has(signature)
+              ) {
+
+                duplicateCount++;
+
+                rows.push({
+
+                  title: item.title,
+
+                  description:
+                    "名称及内容相同",
+
+                  status: "duplicate"
+
+                });
+
+                continue;
+
+              }
+
+              signatures.add(signature);
+
+              if (
+                names.has(
+                  normalizeText(item.title)
+                )
+              ) {
+
+                const base =
+                  item.title.slice(0, 80);
+
+                let number = 1;
+
+                let name =
+                  `${base} - 导入`;
+
+                while (
+
+                  names.has(
+                    normalizeText(name)
+                  )
+
+                ) {
+
+                  number++;
+
+                  name =
+                    `${base} - 导入 ${number}`;
+
+                }
+
+                item.title = name;
+
+              }
+
+              names.add(
+                normalizeText(item.title)
+              );
+
+              accepted.push({
+
+                item,
+
+                favorite:
+                  raw?.favorite === true
+
+              });
+
+              rows.push({
+
+                title:
+                  item.title,
+
+                description:
+                  prompts.getCategoryName(
+                    item.category
+                  ),
+
+                status:
+                  "valid"
+
+              });
+
+            } catch (error) {
+
+              invalidCount++;
+
+              rows.push({
+
+                title:
+
+                  typeof raw?.title === "string"
+
+                    ? raw.title.slice(0, 100)
+
+                    : `第${index + 1}个模板`,
+
+                description:
+                  error.message,
+
+                status:
+                  "invalid"
+
+              });
+
+            }
+
+          }
+
+          this.pendingImport =
+            accepted;
+
+          const builtins = new Set(
+
+            prompts.getBuiltins().map(
+              (item) => item.id
+            )
+
+          );
+
+          this.pendingBuiltinFavorites =
+
+            Array.isArray(
+              parsed?.builtinFavorites
+            )
+
+              ? parsed.builtinFavorites.filter(
+                  (id) =>
+                    builtins.has(id)
+                )
+
+              : [];
+
+          this.pendingBuiltinUsage =
+
+            Array.isArray(
+              parsed?.builtinUsage
+            )
+
+              ? parsed.builtinUsage.filter(
+
+                  (record) =>
+
+                    builtins.has(
+                      record?.id
+                    ) &&
+
+                    Number.isSafeInteger(
+                      record?.count
+                    ) &&
+
+                    record.count >= 0
+
+                )
+
+              : [];
+
+          this.find(
+            "pmImportFilename"
+          ).textContent =
+            filename;
+
+          this.find(
+            "pmImportValid"
+          ).textContent =
+            String(accepted.length);
+
+          this.find(
+            "pmImportDuplicate"
+          ).textContent =
+            String(duplicateCount);
+
+          this.find(
+            "pmImportInvalid"
+          ).textContent =
+            String(invalidCount);
+
+          const container = this.find(
+            "pmImportList"
+          );
+
+          container.replaceChildren();
+
+          for (const row of rows) {
+
+            const element = create(
+              "div",
+              "pm-import-item"
+            );
+
+            const information =
+              create("div");
+
+            information.append(
+
+              create(
+
+                "div",
+
+                "pm-import-item-name",
+
+                row.title
+
+              ),
+
+              create(
+
+                "div",
+
+                "pm-import-item-meta",
+
+                row.description
+
+              )
+
+            );
+
+            const labels = {
+
+              valid: [
+                "可导入",
+                "chip-success"
+              ],
+
+              duplicate: [
+                "重复",
+                "chip-warning"
+              ],
+
+              invalid: [
+                "无效",
+                "chip-danger"
+              ]
+
+            };
+
+            const status =
+              labels[row.status];
+
+            const badge = create(
+
+              "span",
+
+              `chip ${status[1]}`,
+
+              status[0]
+
+            );
+
+            element.append(
+
+              information,
+
+              badge
+
+            );
+
+            container.appendChild(
+              element
+            );
+
+          }
+
+          const statusElement = this.find(
+            "pmImportStatus"
+          );
+
+          const countAfter =
+
+            this.library.personalTemplates.length +
+
+            accepted.length;
+
+          const oversized =
+
+            countAfter >
+            CONFIG.maxTemplates;
+
+          statusElement.className =
+            oversized
+              ? "pm-status error"
+              : "pm-status";
+
+          statusElement.textContent =
+            oversized
+
+              ? `导入后将超过${CONFIG.maxTemplates}个模板限制。`
+
+              : `可导入${accepted.length}个个人模板，` +
+
+                `恢复${this.pendingBuiltinFavorites.length}个内置收藏。`;
+
+          this.find(
+            "pmConfirmImport"
+          ).disabled =
+
+            oversized ||
+
+            (
+
+              accepted.length === 0 &&
+
+              this.pendingBuiltinFavorites
+                .length === 0 &&
+
+              this.pendingBuiltinUsage
+                .length === 0
+
+            );
+
+          this.find(
+            "pmImportDialog"
+          ).showModal();
+
+        }
+
+        confirmImport() {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          const incoming =
+            this.pendingImport;
+
+          const current =
+            this.library.personalTemplates;
+
+          if (
+
+            current.length +
+              incoming.length >
+
+            CONFIG.maxTemplates
+
+          ) {
+
+            studio.showToast(
+              "导入数量超过上限。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          const snapshot =
+            this.getSnapshot();
+
+          const nextTemplates = [
+
+            ...incoming.map(
+              (entry) => entry.item
+            ),
+
+            ...current
+
+          ];
+
+          const favorites = new Set(
+            this.library.favorites
+          );
+
+          const usage = new Map(
+            this.library.usage
+          );
+
+          for (const entry of incoming) {
+
+            if (entry.favorite) {
+
+              favorites.add(
+                entry.item.id
+              );
+
+            }
+
+            if (entry.item.usageCount) {
+
+              usage.set(
+
+                entry.item.id,
+
+                entry.item.usageCount
+
+              );
+
+            }
+
+          }
+
+          for (
+
+            const id of
+            this.pendingBuiltinFavorites || []
+
+          ) {
+
+            favorites.add(id);
+
+          }
+
+          for (
+
+            const entry of
+            this.pendingBuiltinUsage || []
+
+          ) {
+
+            usage.set(
+
+              entry.id,
+
+              Math.max(
+
+                usage.get(entry.id) || 0,
+
+                entry.count
+
+              )
+
+            );
+
+          }
+
+          snapshot.templates =
+            nextTemplates;
+
+          snapshot.favorites =
+            Array.from(favorites);
+
+          snapshot.usage =
+            Array.from(usage.entries()).map(
+
+              ([id, count]) => ({
+
+                id,
+
+                count
+
+              })
+
+            );
+
+          if (
+
+            byteSize(
+              JSON.stringify(snapshot)
+            ) > CONFIG.maxLocalBytes
+
+          ) {
+
+            const status = this.find(
+              "pmImportStatus"
+            );
+
+            status.className =
+              "pm-status error";
+
+            status.textContent =
+              "导入后数据超过2 MB，请分批清理或减少导入内容。";
+
+            return;
+
+          }
+
+          this.applySnapshot(snapshot);
+
+          const persisted =
+            this.saveLocal();
+
+          this.library.resetFilters();
+
+          if (incoming.length) {
+
+            this.library.setCategory(
+              "personal"
+            );
+
+          }
+
+          this.emitChanged(
+            "import",
+            null
+          );
+
+          const count =
+            incoming.length;
+
+          this.closeImport();
+
+          studio.showToast(
+
+            persisted
+
+              ? `已导入 ${count} 个个人模板。`
+
+              : "数据已导入当前页面，请立即导出备份。",
+
+            persisted
+              ? "success"
+              : "warning"
+
+          );
+
+        }
+
+        closeImport() {
+
+          const dialog = this.find(
+            "pmImportDialog"
+          );
+
+          if (dialog.open) {
+            dialog.close();
+          }
+
+          this.pendingImport = [];
+
+          this.pendingBuiltinFavorites = [];
+
+          this.pendingBuiltinUsage = [];
+
+        }
+
+        /* ==============================================================
+           31. 云端模板同步接口
+           当前默认关闭，等待后端实现。
+           ============================================================ */
+
+        setCloudBusy(value) {
+
+          this.cloudBusy =
+            Boolean(value);
+
+          this.find(
+            "pmUploadCloud"
+          ).disabled =
+
+            this.cloudBusy ||
+
+            !CONFIG.cloudEnabled;
+
+          this.find(
+            "pmDownloadCloud"
+          ).disabled =
+
+            this.cloudBusy ||
+
+            !CONFIG.cloudEnabled;
+
+        }
+
+        async readCloudSnapshot(signal) {
+
+          const result =
+            await studio.apiRequest(
+
+              CONFIG.cloudEndpoint,
+
+              {
+
+                method: "GET",
+
+                signal
+
+              }
+
+            );
+
+          if (
+
+            !result ||
+
+            !result.library ||
+
+            !Number.isSafeInteger(
+              result.revision
+            )
+
+          ) {
+
+            throw new Error(
+              "云端模板数据格式无效。"
+            );
+
+          }
+
+          return {
+
+            library:
+
+              normalizeState(
+                result.library
+              ),
+
+            revision:
+              result.revision
+
+          };
+
+        }
+
+        async downloadCloud() {
+
+          if (
+
+            !CONFIG.cloudEnabled ||
+
+            this.cloudBusy ||
+
+            !this.isCurrent()
+
+          ) {
+            return;
+          }
+
+          const confirmed = window.confirm(
+
+            "下载云端模板会替换当前浏览器中的模板数据。" +
+
+            "\n\n建议先导出本机JSON备份。" +
+
+            "\n\n确定继续吗？"
+
+          );
+
+          if (!confirmed) return;
+
+          this.setCloudBusy(true);
+
+          const controller =
+            new AbortController();
+
+          this.cloudController =
+            controller;
+
+          const timeout =
+            window.setTimeout(
+
+              () => controller.abort(),
+
+              30000
+
+            );
+
+          const before = JSON.stringify({
+
+            templates:
+              this.library.personalTemplates,
+
+            favorites:
+              [...this.library.favorites],
+
+            usage:
+              [...this.library.usage]
+
+          });
+
+          try {
+
+            const result =
+              await this.readCloudSnapshot(
+                controller.signal
+              );
+
+            if (!this.isCurrent()) {
+              return;
+            }
+
+            const now = JSON.stringify({
+
+              templates:
+                this.library.personalTemplates,
+
+              favorites:
+                [...this.library.favorites],
+
+              usage:
+                [...this.library.usage]
+
+            });
+
+            if (before !== now) {
+
+              throw new Error(
+                "下载期间本地模板已变化，请重新确认后同步。"
+              );
+
+            }
+
+            const next = {
+
+              ...result.library,
+
+              revision:
+                this.localRevision
+
+            };
+
+            this.applySnapshot(next);
+
+            this.cloudRevision =
+              result.revision;
+
+            const persisted =
+              this.saveLocal();
+
+            this.library.setStorageStatus(
+
+              persisted
+
+                ? "✓ 已从云端下载并保存至本机"
+
+                : "云端下载完成，本机保存失败",
+
+              persisted
+                ? "success"
+                : "warning"
+
+            );
+
+          } catch (error) {
+
+            if (this.isCurrent()) {
+
+              studio.showToast(
+
+                error.name === "AbortError"
+
+                  ? "云端下载超时。"
+
+                  : error.message,
+
+                "error"
+
+              );
+
+            }
+
+          } finally {
+
+            window.clearTimeout(timeout);
+
+            this.cloudController = null;
+
+            if (this.isCurrent()) {
+
+              this.setCloudBusy(false);
+
+            }
+
+          }
+
+        }
+
+        async uploadCloud() {
+
+          if (
+
+            !CONFIG.cloudEnabled ||
+
+            this.cloudBusy ||
+
+            !this.isCurrent()
+
+          ) {
+            return;
+          }
+
+          if (this.storageConflict) {
+
+            studio.showToast(
+              "请先处理浏览器标签页的数据冲突。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          if (this.cloudRevision === null) {
+
+            studio.showToast(
+
+              "请先备份本机数据并读取云端版本，再执行上传。",
+
+              "warning"
+
+            );
+
+            return;
+
+          }
+
+          const confirmed =
+            window.confirm(
+
+              "将使用当前模板、收藏和使用记录更新云端版本。" +
+
+              "\n\n确定继续吗？"
+
+            );
+
+          if (!confirmed) return;
+
+          this.setCloudBusy(true);
+
+          const controller =
+            new AbortController();
+
+          this.cloudController =
+            controller;
+
+          const timeout =
+            window.setTimeout(
+
+              () => controller.abort(),
+
+              30000
+
+            );
+
+          const snapshot =
+            this.getSnapshot();
+
+          try {
+
+            const result =
+              await studio.apiRequest(
+
+                CONFIG.cloudEndpoint,
+
+                {
+
+                  method: "PUT",
+
+                  signal:
+                    controller.signal,
+
+                  body:
+                    JSON.stringify({
+
+                      expectedRevision:
+                        this.cloudRevision,
+
+                      library:
+                        snapshot
+
+                    })
+
+                }
+
+              );
+
+            if (!this.isCurrent()) {
+              return;
+            }
+
+            if (
+
+              !Number.isSafeInteger(
+                result.revision
+              )
+
+            ) {
+
+              throw new Error(
+                "服务器未返回有效的云端版本号。"
+              );
+
+            }
+
+            this.cloudRevision =
+              result.revision;
+
+            const unchanged =
+
+              snapshot.revision ===
+              this.localRevision;
+
+            this.library.setStorageStatus(
+
+              unchanged
+
+                ? "✓ 当前模板已上传云端"
+
+                : "已上传之前的版本，仍有本地修改",
+
+              unchanged
+                ? "success"
+                : "warning"
+
+            );
+
+          } catch (error) {
+
+            if (!this.isCurrent()) {
+              return;
+            }
+
+            if (error.status === 409) {
+
+              this.cloudRevision = null;
+
+              studio.showToast(
+
+                "云端版本已变化，为防止覆盖，上传已取消。",
+
+                "warning"
+
+              );
+
+            } else {
+
+              studio.showToast(
+
+                error.name === "AbortError"
+
+                  ? "上传等待超时，请检查云端版本。"
+
+                  : error.message,
+
+                "error"
+
+              );
+
+            }
+
+          } finally {
+
+            window.clearTimeout(timeout);
+
+            this.cloudController = null;
+
+            if (this.isCurrent()) {
+
+              this.setCloudBusy(false);
+
+            }
+
+          }
+
+        }
+
+        /* ==============================================================
+           32. 通知后续数据模块
+           ============================================================== */
+
+        emitChanged(action, item) {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          window.dispatchEvent(
+
+            new CustomEvent(
+
+              "pai:personal-template-changed",
+
+              {
+
+                detail: {
+
+                  uid:
+                    this.library.uid,
+
+                  action,
+
+                  templateId:
+                    item?.id || null,
+
+                  localRevision:
+                    this.localRevision
+
+                }
+
+              }
+
+            )
+
+          );
+
+        }
+
+        /* ==============================================================
+           33. 编辑器事件绑定
+           ============================================================== */
+
+        bindEvents() {
+
+          const inputs = [
+
+            "pmTitle",
+
+            "pmCategory",
+
+            "pmDescription",
+
+            "pmContent",
+
+            "pmTags"
+
+          ];
+
+          for (const id of inputs) {
+
+            this.listen(
+
+              this.find(id),
+
+              "input",
+
+              () => {
+
+                this.setEditorStatus("");
+
+                this.updatePreview();
+
+              }
+
+            );
+
+          }
+
+          this.listen(
+
+            this.find("pmCategory"),
+
+            "change",
+
+            () => this.updatePreview()
+
+          );
+
+          this.listen(
+
+            this.find("pmInsertVariable"),
+
+            "click",
+
+            () => this.insertVariable()
+
+          );
+
+          this.listen(
+
+            this.find("pmVariableDefault"),
+
+            "keydown",
+
+            (event) => {
+
+              if (
+
+                event.key === "Enter" &&
+
+                !event.isComposing
+
+              ) {
+
+                event.preventDefault();
+
+                this.insertVariable();
+
+              }
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pmSave"),
+
+            "click",
+
+            () => this.saveTemplate(false)
+
+          );
+
+          this.listen(
+
+            this.find("pmSaveAndUse"),
+
+            "click",
+
+            () => this.saveTemplate(true)
+
+          );
+
+          this.listen(
+
+            this.find("pmCloseEditor"),
+
+            "click",
+
+            () => this.closeEditor()
+
+          );
+
+          this.listen(
+
+            this.find("pmCancelEdit"),
+
+            "click",
+
+            () => this.closeEditor()
+
+          );
+
+          this.listen(
+
+            this.find("pmEditorDialog"),
+
+            "cancel",
+
+            (event) => {
+
+              event.preventDefault();
+
+              this.closeEditor();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pmEditorDialog"),
+
+            "keydown",
+
+            (event) => {
+
+              if (
+
+                (event.ctrlKey || event.metaKey) &&
+
+                event.key.toLowerCase() === "s" &&
+
+                !event.isComposing &&
+
+                !event.repeat
+
+              ) {
+
+                event.preventDefault();
+
+                this.saveTemplate(false);
+
+              }
+
+            }
+
+          );
+
+          const fileInput = this.find(
+            "pmImportFile"
+          );
+
+          this.listen(
+
+            fileInput,
+
+            "change",
+
+            () => {
+
+              const file =
+                fileInput.files?.[0];
+
+              fileInput.value = "";
+
+              if (file) {
+
+                this.readImportFile(
+                  file
+                );
+
+              }
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pmConfirmImport"),
+
+            "click",
+
+            () => this.confirmImport()
+
+          );
+
+          this.listen(
+
+            this.find("pmCancelImport"),
+
+            "click",
+
+            () => this.closeImport()
+
+          );
+
+          this.listen(
+
+            this.find("pmCloseImport"),
+
+            "click",
+
+            () => this.closeImport()
+
+          );
+
+          this.listen(
+
+            this.find("pmImportDialog"),
+
+            "cancel",
+
+            (event) => {
+
+              event.preventDefault();
+
+              this.closeImport();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pmReloadLocal"),
+
+            "click",
+
+            () => {
+
+              const confirmed =
+                window.confirm(
+
+                  "重新读取将替换当前页面未保存的模板修改。" +
+
+                  "\n\n确定继续吗？"
+
+                );
+
+              if (confirmed) {
+
+                this.loadLocal(true);
+
+              }
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pmUploadCloud"),
+
+            "click",
+
+            () => this.uploadCloud()
+
+          );
+
+          this.listen(
+
+            this.find("pmDownloadCloud"),
+
+            "click",
+
+            () => this.downloadCloud()
+
+          );
+
+          /* 收藏记录自动保存 */
+
+          this.listen(
+
+            window,
+
+            "pai:template-favorite-changed",
+
+            (event) => {
+
+              if (
+
+                !this.isCurrent() ||
+
+                String(
+                  event.detail?.uid
+                ) !== this.uid
+
+              ) {
+                return;
+              }
+
+              this.saveLocal();
+
+              this.updateStorageInfo();
+
+            }
+
+          );
+
+          /* 使用次数自动保存 */
+
+          this.listen(
+
+            window,
+
+            "pai:template-used",
+
+            (event) => {
+
+              if (
+
+                !this.isCurrent() ||
+
+                String(
+                  event.detail?.uid
+                ) !== this.uid
+
+              ) {
+                return;
+              }
+
+              this.saveLocal();
+
+              this.updateStorageInfo();
+
+            }
+
+          );
+
+          /*
+           * 同一账户在多个浏览器标签页编辑时，
+           * 检测存储变化并暂停自动覆盖。
+           */
+
+          this.listen(
+
+            window,
+
+            "storage",
+
+            (event) => {
+
+              if (!this.isCurrent()) {
+                return;
+              }
+
+              if (
+
+                event.key !== this.storageKey &&
+
+                event.key !== null
+
+              ) {
+                return;
+              }
+
+              this.storageConflict = true;
+
+              this.showStorageError(
+
+                "检测到其他标签页修改或清除了模板数据。" +
+
+                "请先导出备份，再点击重新读取。"
+
+              );
+
+            }
+
+          );
+
+        }
+
+        /* ==============================================================
+           34. 销毁与资源释放
+           ============================================================== */
+
+        destroy() {
+
+          if (this.disposed) return;
+
+          this.disposed = true;
+
+          this.events.abort();
+
+          this.cloudController?.abort();
+
+          this.cloudController = null;
+
+          this.pendingImport = [];
+
+          this.pendingBuiltinFavorites = [];
+
+          this.pendingBuiltinUsage = [];
+
+          this.editingId = null;
+
+          this.initialEditorSnapshot = "";
+
+          const editor =
+            this.find("pmEditorDialog");
+
+          const importer =
+            this.find("pmImportDialog");
+
+          if (editor?.open) {
+            editor.close();
+          }
+
+          if (importer?.open) {
+            importer.close();
+          }
+
+          this.library.createCard =
+            this.originalCreateCard;
+
+          this.find(
+            "pmStorageContainer"
+          )?.remove();
+
+        }
+
+      }
+
+      /* ================================================================
+         35. 与第7.1段注册管理器
+         ================================================================ */
+
+      prompts.registerManager(
+
+        (library) => {
+
+          return new PersonalPromptManager(
+            library
+          );
+
+        }
+
+      );
+
+      /* ================================================================
+         36. 公共模板管理接口
+         ================================================================ */
+
+      window.ParallelPromptManager =
+        Object.freeze({
+
+          create() {
+
+            prompts
+              .getWorkspace()
+              ?.manager
+              ?.createTemplate();
+
+          },
+
+          edit(id) {
+
+            prompts
+              .getWorkspace()
+              ?.manager
+              ?.editTemplate(id);
+
+          },
+
+          duplicate(id) {
+
+            prompts
+              .getWorkspace()
+              ?.manager
+              ?.duplicateTemplate(id);
+
+          },
+
+          remove(id) {
+
+            prompts
+              .getWorkspace()
+              ?.manager
+              ?.deleteTemplate(id);
+
+          },
+
+          exportAll() {
+
+            prompts
+              .getWorkspace()
+              ?.manager
+              ?.exportTemplates();
+
+          },
+
+          exportSingle(id) {
+
+            prompts
+              .getWorkspace()
+              ?.manager
+              ?.exportSingle(id);
+
+          },
+
+          importFile() {
+
+            prompts
+              .getWorkspace()
+              ?.manager
+              ?.importTemplates();
+
+          },
+
+          getStorageInfo() {
+
+            const manager =
+              prompts
+                .getWorkspace()
+                ?.manager;
+
+            if (!manager) {
+              return null;
+            }
+
+            const data =
+              manager.getSnapshot();
+
+            return {
+
+              templateCount:
+                data.templates.length,
+
+              favoriteCount:
+                data.favorites.length,
+
+              revision:
+                data.revision,
+
+              bytes:
+
+                byteSize(
+                  JSON.stringify(data)
+                ),
+
+              maxBytes:
+                CONFIG.maxLocalBytes,
+
+              localAvailable:
+                manager.localAvailable,
+
+              conflict:
+                manager.storageConflict,
+
+              cloudEnabled:
+                CONFIG.cloudEnabled
+
+            };
+
+          },
+
+          getIcons() {
+
+            return [...ICONS];
+
+          },
+
+          validateTemplate,
+
+          parseTags
+
+        });
+
+    })();
+  </script>
+
+  <!-- ================================================================
+       MODULE 07.2 END
+       PERSONAL PROMPT MANAGER
+       ================================================================ -->
 </body>
 </html>
