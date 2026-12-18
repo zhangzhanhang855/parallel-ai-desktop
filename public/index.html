@@ -25929,6 +25929,6138 @@
        PARALLEL MODEL ARENA WORKSPACE
        下一段 MODULE 05.2 将接入真实并行执行器
        ================================================================ -->
+    <!-- ================================================================
+       PARALLEL AI STUDIO V4
+       MODULE 06.1 + 06.2 — ASSET CENTER
+       个人资产中心 / IndexedDB / 历史记录 / 画廊
+       ================================================================ -->
+
+  <style>
+
+    /* ==================== 资产中心布局 ==================== */
+
+    #page-library.pas-library {
+      width: 100%;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    .pas-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      min-width: 0;
+      padding-bottom: 25px;
+    }
+
+    .pas-header {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 22px;
+      border: 1px solid var(--border-accent);
+      border-radius: 20px;
+      background:
+        radial-gradient(
+          ellipse at 90% 0%,
+          var(--accent-soft-2),
+          transparent 65%
+        ),
+        var(--bg-surface);
+    }
+
+    .pas-brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .pas-brand-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 48px;
+      border-radius: 15px;
+      background: var(--accent-grad);
+      color: white;
+      font-size: 24px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .pas-brand h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 830;
+      letter-spacing: -0.04em;
+    }
+
+    .pas-brand-caption {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+    }
+
+    .pas-inline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pas-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pas-muted {
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    /* ==================== 统计卡片 ==================== */
+
+    .pas-stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .pas-stat {
+      min-width: 0;
+      padding: 16px;
+      text-align: left;
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      background: var(--bg-surface);
+      transition:
+        border-color 0.16s ease,
+        transform 0.16s ease;
+    }
+
+    .pas-stat:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-accent);
+    }
+
+    .pas-stat-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--text-secondary);
+    }
+
+    .pas-stat-symbol {
+      color: var(--accent-1);
+      font-size: 17px;
+    }
+
+    .pas-stat-value {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.04em;
+    }
+
+    .pas-stat-value.accent {
+      color: var(--accent-1);
+    }
+
+    .pas-stat-value.yellow {
+      color: var(--warning);
+    }
+
+    /* ==================== 分类导航 ==================== */
+
+    .pas-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--bg-elevated);
+    }
+
+    .pas-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 39px;
+      gap: 6px;
+      padding: 9px 15px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pas-tab:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-2);
+    }
+
+    .pas-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent-1);
+      border-color: var(--border-accent);
+    }
+
+    /* ==================== 内容工具栏 ==================== */
+
+    .pas-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .pas-search {
+      flex: 1;
+      min-width: 200px;
+      min-height: 40px;
+      border-radius: 11px;
+    }
+
+    .pas-sort {
+      width: 145px;
+      min-height: 40px;
+    }
+
+    .pas-selection {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      background: var(--accent-soft);
+    }
+
+    .pas-section-title {
+      margin: 16px 0 12px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .pas-check {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--accent-1);
+      cursor: pointer;
+    }
+
+    /* ==================== 资产卡片 ==================== */
+
+    .pas-grid {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(275px, 100%), 1fr)
+      );
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .pas-card {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border-default);
+      border-radius: 17px;
+      background: var(--bg-surface);
+      transition:
+        transform 0.18s var(--ease-out),
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+    }
+
+    .pas-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .pas-card.selected {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .pas-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pas-card-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      gap: 10px;
+      padding: 15px;
+    }
+
+    .pas-card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 750;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .pas-card-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      margin: 0;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .pas-card-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .pas-card-footer {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 11px 13px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+
+    .pas-card-footer .btn {
+      flex: 1;
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+
+    .pas-favorite {
+      min-width: 30px;
+      min-height: 27px;
+      padding: 3px 7px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 17px;
+    }
+
+    .pas-favorite.active {
+      color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    /* ==================== 图片画廊 ==================== */
+
+    .pas-image-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pas-image-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+      transition: transform 0.3s ease;
+    }
+
+    .pas-image-stage img:hover {
+      transform: scale(1.04);
+    }
+
+    .pas-image-error {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .pas-image-error-icon {
+      font-size: 30px;
+    }
+
+    /* ==================== 会话和报告 ==================== */
+
+    .pas-record-banner {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 83px;
+      padding: 15px;
+      background:
+        radial-gradient(
+          ellipse at top right,
+          var(--accent-soft-2),
+          transparent 75%
+        ),
+        var(--bg-input);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pas-record-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent-1);
+      border: 1px solid var(--border-accent);
+      font-size: 22px;
+    }
+
+    .pas-record-count {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent-1);
+    }
+
+    /* ==================== 空状态 ==================== */
+
+    .pas-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      padding: 30px 18px;
+      gap: 12px;
+      text-align: center;
+      border-radius: 17px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-surface);
+    }
+
+    .pas-empty-symbol {
+      width: 57px;
+      height: 57px;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      border: 1px solid var(--border-accent);
+      background: var(--accent-soft);
+      color: var(--accent-1);
+      font-size: 26px;
+    }
+
+    .pas-empty h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .pas-empty p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* ==================== 存储管理 ==================== */
+
+    .pas-storage {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .pas-storage-panel {
+      padding: 19px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      background: var(--bg-surface);
+    }
+
+    .pas-storage-panel h3 {
+      margin: 0 0 13px;
+      font-size: 14px;
+    }
+
+    .pas-storage-value {
+      margin: 10px 0;
+      font-size: 25px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--accent-1);
+    }
+
+    .pas-meter {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .pas-meter-fill {
+      height: 100%;
+      width: 0;
+      background: var(--accent-grad);
+      border-radius: 999px;
+    }
+
+    .pas-notice {
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: var(--warning-bg);
+      color: var(--warning);
+      font-size: 11px;
+      line-height: 1.75;
+    }
+
+    /* ==================== 详情弹窗 ==================== */
+
+    .pas-dialog {
+      width: min(960px, 95vw);
+      max-height: 92dvh;
+      border: 1px solid var(--border-default);
+      border-radius: 20px;
+      padding: 0;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .pas-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(7px);
+    }
+
+    .pas-dialog-header {
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pas-dialog-title {
+      font-size: 15px;
+      font-weight: 750;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pas-dialog-body {
+      max-height: 75dvh;
+      overflow: auto;
+      padding: 20px;
+      color: var(--text-primary);
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .pas-dialog-body > img {
+      display: block;
+      margin: 0 auto 18px;
+      max-width: 100%;
+      max-height: 62dvh;
+      object-fit: contain;
+      border-radius: 13px;
+    }
+
+    .pas-detail-message {
+      padding: 15px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      background: var(--bg-surface);
+      margin-bottom: 13px;
+    }
+
+    .pas-detail-message.user {
+      background: var(--accent-soft);
+    }
+
+    .pas-detail-title {
+      margin-bottom: 9px;
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--accent-1);
+    }
+
+    .pas-detail-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+    }
+
+    .pas-detail-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pas-detail-images img {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    /* ==================== 手机适配 ==================== */
+
+    @media (max-width: 1050px) {
+
+      .pas-stats {
+        grid-template-columns: repeat(
+          3,
+          minmax(0, 1fr)
+        );
+      }
+
+    }
+
+    @media (max-width: 650px) {
+
+      .pas-shell {
+        gap: 12px;
+      }
+
+      .pas-header {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .pas-brand h2 {
+        font-size: 19px;
+      }
+
+      .pas-brand-icon {
+        width: 41px;
+        height: 41px;
+        flex-basis: 41px;
+      }
+
+      .pas-stats {
+        grid-template-columns: repeat(
+          2,
+          minmax(0, 1fr)
+        );
+        gap: 8px;
+      }
+
+      .pas-stat {
+        padding: 12px;
+      }
+
+      .pas-stat:last-child {
+        grid-column: span 2;
+      }
+
+      .pas-stat-value {
+        font-size: 21px;
+      }
+
+      .pas-tab {
+        flex: 0 0 auto;
+        min-height: 35px;
+        padding: 8px 12px;
+        font-size: 11px;
+      }
+
+      .pas-search {
+        min-width: 100%;
+        font-size: 16px;
+      }
+
+      .pas-sort {
+        flex: 1;
+      }
+
+      .pas-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .pas-dialog-body {
+        padding: 13px;
+      }
+
+      .pas-dialog-header {
+        padding: 12px;
+      }
+
+      .pas-storage-panel {
+        padding: 14px;
+      }
+
+    }
+
+  </style>
+
+  <!-- ================================================================
+       资产中心HTML模板
+       ================================================================ -->
+
+  <template id="pasAssetTemplate">
+
+    <div class="pas-shell">
+
+      <section class="pas-header">
+
+        <div class="pas-brand">
+
+          <div class="pas-brand-icon">
+            ▣
+          </div>
+
+          <div>
+
+            <h2>个人资产中心</h2>
+
+            <div class="pas-brand-caption">
+              PERSONAL ASSET CENTER
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="pas-inline">
+
+          <span
+            id="pasSyncBadge"
+            class="chip chip-accent">
+            正在初始化
+          </span>
+
+          <button
+            id="pasRefresh"
+            class="btn btn-sm"
+            type="button">
+            ↻ 刷新
+          </button>
+
+          <button
+            id="pasBackup"
+            class="btn btn-sm"
+            type="button">
+            ↓ 导出备份
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- 资产统计 -->
+
+      <section class="pas-stats">
+
+        <button
+          type="button"
+          class="pas-stat"
+          data-pas-open="image">
+
+          <div class="pas-stat-label">
+            图片作品
+            <span class="pas-stat-symbol">▧</span>
+          </div>
+
+          <div
+            id="pasImageCount"
+            class="pas-stat-value accent">
+            0
+          </div>
+
+        </button>
+
+        <button
+          type="button"
+          class="pas-stat"
+          data-pas-open="chat">
+
+          <div class="pas-stat-label">
+            历史会话
+            <span class="pas-stat-symbol">▤</span>
+          </div>
+
+          <div
+            id="pasChatCount"
+            class="pas-stat-value">
+            0
+          </div>
+
+        </button>
+
+        <button
+          type="button"
+          class="pas-stat"
+          data-pas-open="parallel">
+
+          <div class="pas-stat-label">
+            并行评测
+            <span class="pas-stat-symbol">⇄</span>
+          </div>
+
+          <div
+            id="pasParallelCount"
+            class="pas-stat-value">
+            0
+          </div>
+
+        </button>
+
+        <button
+          type="button"
+          class="pas-stat"
+          data-pas-open="favorite">
+
+          <div class="pas-stat-label">
+            收藏资产
+            <span class="pas-stat-symbol">★</span>
+          </div>
+
+          <div
+            id="pasFavoriteCount"
+            class="pas-stat-value yellow">
+            0
+          </div>
+
+        </button>
+
+        <button
+          type="button"
+          class="pas-stat"
+          data-pas-open="templates">
+
+          <div class="pas-stat-label">
+            提示词模板
+            <span class="pas-stat-symbol">✦</span>
+          </div>
+
+          <div
+            id="pasTemplateCount"
+            class="pas-stat-value">
+            0
+          </div>
+
+        </button>
+
+      </section>
+
+      <!-- 资产导航 -->
+
+      <nav class="pas-tabs" aria-label="资产分类">
+
+        <button
+          type="button"
+          class="pas-tab active"
+          data-pas-tab="all">
+          ▦ 全部资产
+        </button>
+
+        <button
+          type="button"
+          class="pas-tab"
+          data-pas-tab="image">
+          ▧ 图片画廊
+        </button>
+
+        <button
+          type="button"
+          class="pas-tab"
+          data-pas-tab="chat">
+          ▤ 聊天记录
+        </button>
+
+        <button
+          type="button"
+          class="pas-tab"
+          data-pas-tab="parallel">
+          ⇄ 并行报告
+        </button>
+
+        <button
+          type="button"
+          class="pas-tab"
+          data-pas-tab="favorite">
+          ★ 收藏夹
+        </button>
+
+        <button
+          type="button"
+          class="pas-tab"
+          data-pas-tab="templates">
+          ✦ 提示词模板
+        </button>
+
+        <button
+          type="button"
+          class="pas-tab"
+          data-pas-tab="storage">
+          ◈ 数据管理
+        </button>
+
+      </nav>
+
+      <div
+        id="pasNotice"
+        class="pas-notice hidden"
+        role="status">
+      </div>
+
+      <!-- 资产列表 -->
+
+      <section id="pasRecords">
+
+        <div class="pas-toolbar">
+
+          <input
+            id="pasSearch"
+            class="input pas-search"
+            type="search"
+            maxlength="200"
+            placeholder="搜索图片提示词、聊天内容、模型或并行报告…"
+            aria-label="搜索资产">
+
+          <select
+            id="pasSort"
+            class="select pas-sort"
+            aria-label="排序方式">
+
+            <option value="newest">
+              最新优先
+            </option>
+
+            <option value="oldest">
+              最早优先
+            </option>
+
+            <option value="favorite">
+              收藏优先
+            </option>
+
+            <option value="title">
+              名称排序
+            </option>
+
+          </select>
+
+          <button
+            type="button"
+            id="pasSelectMode"
+            class="btn">
+            批量管理
+          </button>
+
+        </div>
+
+        <div
+          id="pasSelection"
+          class="pas-selection hidden">
+
+          <div class="pas-inline">
+
+            <label class="pas-inline">
+
+              <input
+                type="checkbox"
+                id="pasSelectAll"
+                class="pas-check">
+
+              全选筛选结果
+
+            </label>
+
+            <span
+              id="pasSelectedCount"
+              class="chip">
+              已选0项
+            </span>
+
+          </div>
+
+          <div class="pas-inline">
+
+            <button
+              id="pasExportSelected"
+              class="btn btn-sm"
+              type="button">
+              导出所选
+            </button>
+
+            <button
+              id="pasDeleteSelected"
+              class="btn btn-danger btn-sm"
+              type="button">
+              删除所选
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="pas-between pas-section-title">
+
+          <div class="pas-inline">
+
+            <span id="pasCurrentTitle">
+              全部资产
+            </span>
+
+            <span
+              id="pasResultCount"
+              class="chip">
+              0
+            </span>
+
+          </div>
+
+          <span
+            id="pasLastSaved"
+            class="pas-muted">
+            等待数据
+          </span>
+
+        </div>
+
+        <div
+          id="pasGrid"
+          class="pas-grid">
+        </div>
+
+        <div
+          id="pasEmpty"
+          class="pas-empty hidden">
+
+          <div class="pas-empty-symbol">
+            ◇
+          </div>
+
+          <h3 id="pasEmptyTitle">
+            暂无资产
+          </h3>
+
+          <p id="pasEmptyText">
+            开始创作后，记录将在这里显示。
+          </p>
+
+          <div class="pas-inline">
+
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-view-link="chat">
+              开始对话
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              data-view-link="image">
+              开始绘图
+            </button>
+
+          </div>
+
+        </div>
+
+        <div
+          style="text-align:center;margin-top:15px">
+
+          <button
+            id="pasLoadMore"
+            type="button"
+            class="btn hidden">
+            加载更多
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- 存储管理 -->
+
+      <section
+        id="pasStorage"
+        class="pas-storage hidden">
+
+        <div class="pas-storage-panel">
+
+          <div class="pas-between">
+
+            <h3>本地数据库</h3>
+
+            <span
+              id="pasDatabaseStatus"
+              class="chip">
+              IndexedDB
+            </span>
+
+          </div>
+
+          <div
+            id="pasStorageValue"
+            class="pas-storage-value">
+            —
+          </div>
+
+          <div class="pas-meter">
+
+            <div
+              id="pasStorageMeter"
+              class="pas-meter-fill">
+            </div>
+
+          </div>
+
+          <div
+            id="pasStorageDescription"
+            class="pas-muted">
+            正在计算存储用量…
+          </div>
+
+          <div
+            class="pas-inline"
+            style="margin-top:15px">
+
+            <button
+              id="pasRefreshStorage"
+              type="button"
+              class="btn btn-sm">
+              重新计算
+            </button>
+
+            <button
+              id="pasExportAll"
+              type="button"
+              class="btn btn-primary btn-sm">
+              导出全部资产
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="pas-storage-panel">
+
+          <div class="pas-between">
+
+            <h3>云端数据同步</h3>
+
+            <span
+              id="pasCloudStatus"
+              class="chip chip-warning">
+              尚未接入
+            </span>
+
+          </div>
+
+          <p class="pas-muted">
+
+            当前聊天、图片记录与评测报告保存于本机浏览器。
+            跨设备同步需要服务端提供对应账户数据接口。
+
+          </p>
+
+          <div class="pas-inline">
+
+            <button
+              id="pasCloudUpload"
+              type="button"
+              class="btn btn-sm"
+              disabled>
+              ↑ 上传云端
+            </button>
+
+            <button
+              id="pasCloudDownload"
+              type="button"
+              class="btn btn-sm"
+              disabled>
+              ↓ 下载云端
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="pas-notice">
+
+          本地存储不等于云端备份。
+          清除网站数据、使用无痕模式或浏览器回收存储空间，
+          都可能导致记录丢失。
+          图片链接可能存在有效期，请及时下载重要作品。
+          请勿在聊天记录中保存密码或API密钥。
+
+        </div>
+
+        <div class="pas-storage-panel">
+
+          <h3 style="color:var(--danger)">
+            清理个人资产
+          </h3>
+
+          <p class="pas-muted">
+
+            此操作仅清除当前账户在本机保存的聊天记录、
+            图片记录及并行报告，不删除账户、积分或提示词模板。
+
+          </p>
+
+          <button
+            id="pasClearAll"
+            class="btn btn-danger btn-sm"
+            type="button">
+            清空本机资产
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- 资产详情弹窗 -->
+
+      <dialog
+        id="pasDetailDialog"
+        class="pas-dialog">
+
+        <header class="pas-dialog-header">
+
+          <div
+            id="pasDetailTitle"
+            class="pas-dialog-title">
+            资产详情
+          </div>
+
+          <button
+            id="pasDetailClose"
+            type="button"
+            class="btn btn-sm">
+            ✕ 关闭
+          </button>
+
+        </header>
+
+        <div
+          id="pasDetailBody"
+          class="pas-dialog-body">
+        </div>
+
+      </dialog>
+
+    </div>
+
+  </template>
+
+  <script>
+    (() => {
+
+      "use strict";
+
+      /* ================================================================
+         01. 基础依赖
+         ================================================================ */
+
+      const studio = window.ParallelStudio;
+      const ai = window.ParallelAI;
+
+      if (!studio || !ai) {
+
+        console.error(
+          "资产中心初始化失败，请检查第2段和第3段。"
+        );
+
+        return;
+
+      }
+
+      const CONFIG = Object.freeze({
+
+        databaseName: "ParallelAIStudioAssets",
+
+        databaseVersion: 1,
+
+        storeName: "assets",
+
+        pageSize: 24,
+
+        maxBackupBytes: 64 * 1024 * 1024
+
+      });
+
+      const TAB_NAMES = {
+
+        all: "全部资产",
+
+        image: "图片画廊",
+
+        chat: "聊天记录",
+
+        parallel: "并行评测报告",
+
+        favorite: "收藏夹",
+
+        templates: "提示词模板",
+
+        storage: "数据管理"
+
+      };
+
+      const TYPE_NAMES = {
+
+        image: "图片作品",
+
+        chat: "聊天记录",
+
+        parallel: "并行评测"
+
+      };
+
+      /* ================================================================
+         02. 通用工具
+         ================================================================ */
+
+      function create(
+        tag,
+        className = "",
+        text = null
+      ) {
+
+        const element =
+          document.createElement(tag);
+
+        if (className) {
+          element.className = className;
+        }
+
+        if (text !== null) {
+          element.textContent = String(text);
+        }
+
+        return element;
+
+      }
+
+      function button(
+        text,
+        callback,
+        className = "btn btn-sm"
+      ) {
+
+        const element = create(
+          "button",
+          className,
+          text
+        );
+
+        element.type = "button";
+
+        element.addEventListener(
+          "click",
+          callback
+        );
+
+        return element;
+
+      }
+
+      function chip(text, extra = "") {
+
+        return create(
+          "span",
+          `chip ${extra}`.trim(),
+          text
+        );
+
+      }
+
+      function formatDate(value) {
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+          return "—";
+        }
+
+        return date.toLocaleString(
+          "zh-CN",
+          {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+          }
+        );
+
+      }
+
+      function formatBytes(value) {
+
+        const size = Number(value || 0);
+
+        if (size >= 1024 ** 3) {
+          return (
+            size / 1024 ** 3
+          ).toFixed(2) + " GB";
+        }
+
+        if (size >= 1024 ** 2) {
+          return (
+            size / 1024 ** 2
+          ).toFixed(2) + " MB";
+        }
+
+        return (
+          size / 1024
+        ).toFixed(1) + " KB";
+
+      }
+
+      function normalizeSearch(value) {
+
+        return String(value || "")
+          .normalize("NFKC")
+          .toLowerCase()
+          .trim();
+
+      }
+
+      function getTimestamp(value) {
+
+        const number =
+          Date.parse(value || "");
+
+        return Number.isFinite(number)
+          ? number
+          : 0;
+
+      }
+
+      function safeImage(value) {
+
+        return window.ParallelImageTools
+          ?.safeImageUrl(value) || null;
+
+      }
+
+      function clone(data) {
+
+        return structuredClone(data);
+
+      }
+
+      /* ================================================================
+         03. IndexedDB本地数据库
+         ================================================================ */
+
+      let databasePromise = null;
+
+      function openDatabase() {
+
+        if (databasePromise) {
+          return databasePromise;
+        }
+
+        databasePromise = new Promise(
+          (resolve, reject) => {
+
+            if (!window.indexedDB) {
+
+              reject(
+                new Error(
+                  "当前浏览器不支持IndexedDB。"
+                )
+              );
+
+              return;
+
+            }
+
+            const request = indexedDB.open(
+
+              CONFIG.databaseName,
+
+              CONFIG.databaseVersion
+
+            );
+
+            request.onupgradeneeded = () => {
+
+              const db = request.result;
+
+              if (
+
+                !db.objectStoreNames.contains(
+                  CONFIG.storeName
+                )
+
+              ) {
+
+                const store =
+                  db.createObjectStore(
+
+                    CONFIG.storeName,
+
+                    {
+                      keyPath: "key"
+                    }
+
+                  );
+
+                store.createIndex(
+
+                  "uid",
+
+                  "uid",
+
+                  {
+                    unique: false
+                  }
+
+                );
+
+              }
+
+            };
+
+            request.onsuccess = () => {
+
+              const db = request.result;
+
+              db.onversionchange = () => {
+
+                db.close();
+
+                databasePromise = null;
+
+              };
+
+              resolve(db);
+
+            };
+
+            request.onerror = () => {
+
+              reject(
+                request.error ||
+                new Error("本地数据库打开失败。")
+              );
+
+            };
+
+            request.onblocked = () => {
+
+              reject(
+                new Error(
+                  "数据库正在被其他页面使用，请关闭其他标签页再试。"
+                )
+              );
+
+            };
+
+          }
+        ).catch((error) => {
+
+          databasePromise = null;
+
+          throw error;
+
+        });
+
+        return databasePromise;
+
+      }
+
+      async function readRecords(uid) {
+
+        const db = await openDatabase();
+
+        return new Promise(
+          (resolve, reject) => {
+
+            const tx = db.transaction(
+
+              CONFIG.storeName,
+
+              "readonly"
+
+            );
+
+            const store =
+              tx.objectStore(
+                CONFIG.storeName
+              );
+
+            const index =
+              store.index("uid");
+
+            const request =
+              index.getAll(
+                IDBKeyRange.only(uid)
+              );
+
+            request.onsuccess = () => {
+
+              resolve(
+                request.result || []
+              );
+
+            };
+
+            request.onerror = () => {
+
+              reject(request.error);
+
+            };
+
+            tx.onabort = () => {
+
+              reject(
+                tx.error ||
+                new Error("数据读取中断。")
+              );
+
+            };
+
+          }
+        );
+
+      }
+
+      async function writeRecords(
+        records,
+        deletedKeys = []
+      ) {
+
+        const db = await openDatabase();
+
+        return new Promise(
+          (resolve, reject) => {
+
+            const tx = db.transaction(
+
+              CONFIG.storeName,
+
+              "readwrite"
+
+            );
+
+            const store =
+              tx.objectStore(
+                CONFIG.storeName
+              );
+
+            tx.oncomplete = () => {
+              resolve();
+            };
+
+            tx.onerror = () => {
+
+              reject(
+                tx.error ||
+                new Error("本地数据库保存失败。")
+              );
+
+            };
+
+            tx.onabort = () => {
+
+              reject(
+                tx.error ||
+                new Error("数据库事务已中止。")
+              );
+
+            };
+
+            try {
+
+              for (const item of records) {
+                store.put(item);
+              }
+
+              for (const key of deletedKeys) {
+                store.delete(key);
+              }
+
+            } catch (error) {
+
+              tx.abort();
+
+              reject(error);
+
+            }
+
+          }
+        );
+
+      }
+
+      /* ================================================================
+         04. 资产中心控制器
+         ================================================================ */
+
+      class AssetCenter {
+
+        constructor(page, root) {
+
+          this.page = page;
+
+          this.root = root;
+
+          this.uid = String(
+            studio.getState().user?.uid ?? ""
+          );
+
+          this.events =
+            new AbortController();
+
+          this.records =
+            new Map();
+
+          this.selected =
+            new Set();
+
+          this.tab = "all";
+
+          this.query = "";
+
+          this.sort = "newest";
+
+          this.limit =
+            CONFIG.pageSize;
+
+          this.selectionMode = false;
+
+          this.ready = false;
+
+          this.disposed = false;
+
+          this.storageAvailable = true;
+
+          this.pendingChanges =
+            new Set();
+
+          this.writeQueue =
+            Promise.resolve();
+
+          this.cloudAdapter = null;
+
+          this.renderTimer = null;
+
+          this.chatRestorePending = false;
+
+          this.initialize();
+
+        }
+
+        find(id) {
+
+          return this.root.querySelector(
+            "#" + id
+          );
+
+        }
+
+        all(selector) {
+
+          return Array.from(
+            this.root.querySelectorAll(
+              selector
+            )
+          );
+
+        }
+
+        listen(target, type, callback) {
+
+          if (!target) return;
+
+          target.addEventListener(
+
+            type,
+
+            callback,
+
+            {
+              signal: this.events.signal
+            }
+
+          );
+
+        }
+
+        isCurrent() {
+
+          const account =
+            studio.getState();
+
+          return (
+
+            !this.disposed &&
+
+            this.root.isConnected &&
+
+            account.authenticated &&
+
+            String(account.user?.uid ?? "") ===
+              this.uid
+
+          );
+
+        }
+
+        key(type, id) {
+
+          return JSON.stringify([
+
+            this.uid,
+
+            type,
+
+            String(id)
+
+          ]);
+
+        }
+
+        initialize() {
+
+          const template =
+            document.getElementById(
+              "pasAssetTemplate"
+            );
+
+          this.root.replaceChildren(
+
+            template.content.cloneNode(true)
+
+          );
+
+          this.page.classList.add(
+            "pas-library"
+          );
+
+          this.bindEvents();
+
+          this.switchTab("all");
+
+          this.loadInitialRecords();
+
+        }
+
+        setStatus(text, type = "") {
+
+          const badge = this.find(
+            "pasSyncBadge"
+          );
+
+          if (!badge) return;
+
+          badge.textContent = text;
+
+          badge.className =
+            `chip ${type}`.trim();
+
+        }
+
+        notice(text = "") {
+
+          const element =
+            this.find("pasNotice");
+
+          if (!element) return;
+
+          element.textContent =
+            String(text);
+
+          element.classList.toggle(
+            "hidden",
+            !text
+          );
+
+        }
+
+        handleStorageFailure() {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          this.storageAvailable = false;
+
+          this.setStatus(
+            "本地保存异常",
+            "chip-warning"
+          );
+
+          this.notice(
+
+            "浏览器数据库不可用或存储空间不足。" +
+
+            "部分数据仅保留在当前页面，请及时导出备份。"
+
+          );
+
+          ai.updateStorageStatus(
+
+            "本地保存异常，请及时导出会话。",
+
+            false
+
+          );
+
+        }
+
+        /* ==============================================================
+           05. 初次加载本地数据库
+           ============================================================== */
+
+        async loadInitialRecords() {
+
+          if (!this.uid) {
+
+            this.ready = true;
+
+            this.handleStorageFailure();
+
+            return;
+
+          }
+
+          try {
+
+            const saved =
+              await readRecords(this.uid);
+
+            if (!this.isCurrent()) {
+              return;
+            }
+
+            for (const item of saved) {
+
+              if (
+
+                item.uid !== this.uid ||
+
+                !TYPE_NAMES[item.type] ||
+
+                !item.data ||
+
+                item.key !== this.key(
+                  item.type,
+                  item.id
+                )
+
+              ) {
+                continue;
+              }
+
+              /*
+               * 数据库读取期间已经发生修改的记录，
+               * 优先保留用户新提交的内容。
+               */
+
+              if (
+                this.pendingChanges.has(
+                  item.key
+                )
+              ) {
+
+                const fresh =
+                  this.records.get(item.key);
+
+                if (fresh && item.favorite) {
+                  fresh.favorite = true;
+                }
+
+                continue;
+
+              }
+
+              this.records.set(
+                item.key,
+                item
+              );
+
+            }
+
+            this.ready = true;
+
+            this.restoreChatHistory();
+
+            for (
+              const key of this.pendingChanges
+            ) {
+
+              const record =
+                this.records.get(key);
+
+              if (record) {
+
+                this.persist([record]);
+
+              } else {
+
+                this.persist([], [key]);
+
+              }
+
+            }
+
+            this.pendingChanges.clear();
+
+            this.setStatus(
+              "本地数据库已连接",
+              "chip-success"
+            );
+
+            this.render();
+
+            this.updateStorageInfo();
+
+          } catch {
+
+            this.ready = true;
+
+            this.handleStorageFailure();
+
+            this.render();
+
+          }
+
+        }
+
+        /* ==============================================================
+           06. 串行保存，防止本页旧记录覆盖新记录
+           ============================================================== */
+
+        persist(
+          records = [],
+          deletedKeys = []
+        ) {
+
+          if (!this.uid) {
+            return Promise.resolve(false);
+          }
+
+          if (!this.ready) {
+
+            for (const record of records) {
+
+              this.pendingChanges.add(
+                record.key
+              );
+
+            }
+
+            for (const key of deletedKeys) {
+
+              this.pendingChanges.add(key);
+
+            }
+
+            return Promise.resolve(false);
+
+          }
+
+          if (!this.storageAvailable) {
+            return Promise.resolve(false);
+          }
+
+          const snapshot =
+            clone(records);
+
+          const keys =
+            [...deletedKeys];
+
+          this.writeQueue = this.writeQueue
+
+            .then(async () => {
+
+              await writeRecords(
+                snapshot,
+                keys
+              );
+
+              if (this.isCurrent()) {
+
+                this.setStatus(
+                  "✓ 已保存至本机",
+                  "chip-success"
+                );
+
+                this.find(
+                  "pasLastSaved"
+                ).textContent =
+
+                  `最近保存：${formatDate(
+                    Date.now()
+                  )}`;
+
+                if (
+
+                  snapshot.some(
+                    (item) =>
+                      item.type === "chat"
+                  )
+
+                ) {
+
+                  ai.updateStorageStatus(
+
+                    "✓ 聊天记录已保存至本机",
+
+                    true
+
+                  );
+
+                }
+
+              }
+
+              return true;
+
+            })
+
+            .catch(() => {
+
+              this.handleStorageFailure();
+
+              return false;
+
+            });
+
+          return this.writeQueue;
+
+        }
+
+        saveRecord(
+          type,
+          data,
+          title,
+          options = {}
+        ) {
+
+          if (
+
+            !this.isCurrent() ||
+
+            !data?.id ||
+
+            !TYPE_NAMES[type]
+
+          ) {
+            return;
+          }
+
+          const key =
+            this.key(type, data.id);
+
+          const old =
+            this.records.get(key);
+
+          const now =
+            new Date().toISOString();
+
+          const record = {
+
+            key,
+
+            id: String(data.id),
+
+            uid: this.uid,
+
+            type,
+
+            title: String(
+              title || "未命名资产"
+            ).slice(0, 180),
+
+            favorite:
+              old?.favorite ??
+              Boolean(options.favorite),
+
+            createdAt:
+              old?.createdAt ||
+              data.createdAt ||
+              now,
+
+            updatedAt:
+              options.updatedAt ||
+              now,
+
+            data: clone(data)
+
+          };
+
+          this.records.set(
+            key,
+            record
+          );
+
+          this.persist([record]);
+
+          this.scheduleRender();
+
+        }
+
+        scheduleRender() {
+
+          window.clearTimeout(
+            this.renderTimer
+          );
+
+          this.renderTimer =
+            window.setTimeout(
+
+              () => {
+
+                if (this.isCurrent()) {
+                  this.render();
+                }
+
+              },
+
+              120
+
+            );
+
+        }
+
+        /* ==============================================================
+           07. 聊天记录自动保存及恢复
+           ============================================================== */
+
+        handleConversation(event) {
+
+          const detail =
+            event.detail;
+
+          if (
+
+            !this.isCurrent() ||
+
+            String(detail?.uid) !== this.uid
+
+          ) {
+            return;
+          }
+
+          const conversation =
+            detail.conversation;
+
+          if (
+
+            !conversation?.id ||
+
+            !Array.isArray(
+              conversation.messages
+            )
+
+          ) {
+            return;
+          }
+
+          const key = this.key(
+
+            "chat",
+
+            conversation.id
+
+          );
+
+          if (
+
+            detail.action === "delete" ||
+
+            conversation.messages.length === 0
+
+          ) {
+
+            this.records.delete(key);
+
+            this.persist([], [key]);
+
+            this.scheduleRender();
+
+            return;
+
+          }
+
+          this.saveRecord(
+
+            "chat",
+
+            conversation,
+
+            conversation.title || "历史会话",
+
+            {
+
+              updatedAt:
+                conversation.updatedAt
+
+            }
+
+          );
+
+          if (this.chatRestorePending) {
+
+            window.setTimeout(
+
+              () => {
+
+                if (
+                  this.isCurrent()
+                ) {
+
+                  this.restoreChatHistory();
+
+                }
+
+              },
+
+              0
+
+            );
+
+          }
+
+        }
+
+        getChatRecords() {
+
+          return Array.from(
+            this.records.values()
+          )
+
+            .filter(
+
+              (item) =>
+
+                item.type === "chat" &&
+
+                Array.isArray(
+                  item.data?.messages
+                ) &&
+
+                item.data.messages.length
+
+            )
+
+            .sort(
+
+              (a, b) =>
+
+                getTimestamp(b.updatedAt) -
+
+                getTimestamp(a.updatedAt)
+
+            );
+
+        }
+
+        restoreChatHistory() {
+
+          if (
+            !this.ready ||
+            !this.isCurrent()
+          ) {
+            return;
+          }
+
+          const chat =
+            ai.getChatInstance();
+
+          if (!chat) {
+            return;
+          }
+
+          if (chat.abortController) {
+
+            this.chatRestorePending = true;
+
+            return;
+
+          }
+
+          this.chatRestorePending = false;
+
+          const saved =
+            this.getChatRecords();
+
+          if (!saved.length) {
+
+            ai.updateStorageStatus(
+
+              this.storageAvailable
+
+                ? "本机聊天记录自动保存已开启"
+
+                : "当前仅临时保存",
+
+              this.storageAvailable
+
+            );
+
+            return;
+
+          }
+
+          const current =
+            ai.getConversations();
+
+          const activeId =
+            chat.activeConversationId;
+
+          const hasDraft = Boolean(
+
+            chat.find(
+              "paiChatInput"
+            )?.value.trim() ||
+
+            chat.uploads.length
+
+          );
+
+          const merged = new Map();
+
+          for (const record of saved) {
+
+            merged.set(
+
+              record.id,
+
+              clone(record.data)
+
+            );
+
+          }
+
+          for (const conversation of current) {
+
+            if (
+
+              conversation.messages.length ||
+
+              (
+                hasDraft &&
+                conversation.id === activeId
+              )
+
+            ) {
+
+              merged.set(
+
+                conversation.id,
+
+                conversation
+
+              );
+
+            }
+
+          }
+
+          const items =
+            Array.from(merged.values());
+
+          items.sort(
+
+            (a, b) =>
+
+              getTimestamp(b.updatedAt) -
+
+              getTimestamp(a.updatedAt)
+
+          );
+
+          const activeIndex =
+            items.findIndex(
+
+              (item) =>
+                item.id === activeId
+
+            );
+
+          if (activeIndex > 0) {
+
+            const [active] =
+              items.splice(
+                activeIndex,
+                1
+              );
+
+            items.unshift(active);
+
+          }
+
+          ai.replaceConversations(items);
+
+          ai.updateStorageStatus(
+
+            `已恢复 ${saved.length} 个本地历史会话`,
+
+            true
+
+          );
+
+        }
+
+        restoreConversation(record) {
+
+          const chat =
+            ai.getChatInstance();
+
+          if (!chat) {
+
+            studio.showToast(
+              "对话工作台尚未加载。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          if (chat.abortController) {
+
+            studio.showToast(
+              "请先停止正在生成的回答。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          const hasDraft = Boolean(
+
+            chat.find(
+              "paiChatInput"
+            )?.value.trim() ||
+
+            chat.uploads.length
+
+          );
+
+          if (
+
+            hasDraft &&
+
+            !window.confirm(
+              "当前存在未发送的内容，切换会话将清空输入框，确定继续吗？"
+            )
+
+          ) {
+            return;
+          }
+
+          const exists =
+            chat.conversations.some(
+
+              (item) =>
+                item.id === record.id
+
+            );
+
+          if (!exists) {
+
+            chat.conversations.unshift(
+              clone(record.data)
+            );
+
+          }
+
+          chat.selectConversation(
+            record.id
+          );
+
+          studio.setActiveView("chat");
+
+          studio.showToast(
+            "历史会话已恢复。",
+            "success"
+          );
+
+        }
+
+        /* ==============================================================
+           08. 绘图与并行报告自动保存
+           ============================================================== */
+
+        handleGallery(event) {
+
+          const detail =
+            event.detail;
+
+          if (
+
+            !this.isCurrent() ||
+
+            String(detail?.uid) !== this.uid
+
+          ) {
+            return;
+          }
+
+          const item =
+            detail.item;
+
+          if (
+
+            !item?.id ||
+
+            !safeImage(item.url)
+
+          ) {
+            return;
+          }
+
+          this.saveRecord(
+
+            "image",
+
+            item,
+
+            item.prompt ||
+            "AI绘图作品",
+
+            {
+
+              favorite:
+                item.favorite
+
+            }
+
+          );
+
+        }
+
+        handleParallel(event) {
+
+          const detail =
+            event.detail;
+
+          if (
+
+            !this.isCurrent() ||
+
+            String(detail?.uid) !== this.uid
+
+          ) {
+            return;
+          }
+
+          const report =
+            detail.report;
+
+          if (
+
+            !report?.id ||
+
+            !Array.isArray(
+              report.answers
+            )
+
+          ) {
+            return;
+          }
+
+          /*
+           * 第5.2段在回答完成及裁判完成时
+           * 都会发送事件。
+           * 使用相同ID更新，避免重复记录。
+           */
+
+          this.saveRecord(
+
+            "parallel",
+
+            report,
+
+            report.question ||
+            "并行评测报告"
+
+          );
+
+        }
+
+        /* ==============================================================
+           09. 模板中心兼容
+           ============================================================== */
+
+        updateTemplateVisibility() {
+
+          const templates =
+            this.page.querySelector(
+              "#ptLibraryMount"
+            );
+
+          if (!templates) {
+            return;
+          }
+
+          templates.classList.toggle(
+
+            "hidden",
+
+            this.tab !== "templates"
+
+          );
+
+        }
+
+        switchTab(tab) {
+
+          if (
+
+            !Object.prototype.hasOwnProperty.call(
+              TAB_NAMES,
+              tab
+            )
+
+          ) {
+
+            tab = "all";
+
+          }
+
+          this.tab = tab;
+
+          this.limit =
+            CONFIG.pageSize;
+
+          this.selected.clear();
+
+          this.selectionMode =
+            false;
+
+          this.query = "";
+
+          this.find(
+            "pasSearch"
+          ).value = "";
+
+          for (
+
+            const element of this.all(
+              "[data-pas-tab]"
+            )
+
+          ) {
+
+            const selected =
+
+              element.dataset.pasTab ===
+              tab;
+
+            element.classList.toggle(
+
+              "active",
+
+              selected
+
+            );
+
+            element.setAttribute(
+
+              "aria-pressed",
+
+              String(selected)
+
+            );
+
+          }
+
+          this.find(
+            "pasRecords"
+          ).classList.toggle(
+
+            "hidden",
+
+            tab === "templates" ||
+            tab === "storage"
+
+          );
+
+          this.find(
+            "pasStorage"
+          ).classList.toggle(
+
+            "hidden",
+
+            tab !== "storage"
+
+          );
+
+          this.updateTemplateVisibility();
+
+          this.render();
+
+          if (tab === "storage") {
+
+            this.updateStorageInfo();
+
+          }
+
+        }
+
+        /* ==============================================================
+           10. 搜索与排序
+           ============================================================== */
+
+        getFilteredRecords() {
+
+          let items = Array.from(
+            this.records.values()
+          );
+
+          if (this.tab === "favorite") {
+
+            items = items.filter(
+
+              (item) => item.favorite
+
+            );
+
+          } else if (
+            TYPE_NAMES[this.tab]
+          ) {
+
+            items = items.filter(
+
+              (item) =>
+                item.type === this.tab
+
+            );
+
+          }
+
+          const query =
+            normalizeSearch(
+              this.query
+            );
+
+          if (query) {
+
+            items = items.filter(
+
+              (item) => {
+
+                const data =
+                  item.data;
+
+                const includes = (text) =>
+
+                  normalizeSearch(text)
+                    .includes(query);
+
+                if (
+
+                  includes(item.title) ||
+
+                  includes(data.prompt) ||
+
+                  includes(data.finalPrompt) ||
+
+                  includes(data.question) ||
+
+                  includes(data.modelId) ||
+
+                  includes(data.modelDisplay)
+
+                ) {
+
+                  return true;
+
+                }
+
+                if (item.type === "chat") {
+
+                  return data.messages.some(
+
+                    (message) =>
+
+                      includes(message.text) ||
+
+                      includes(message.modelId)
+
+                  );
+
+                }
+
+                if (
+                  item.type === "parallel"
+                ) {
+
+                  return (
+
+                    includes(
+                      data.judge?.text
+                    ) ||
+
+                    data.answers.some(
+
+                      (answer) =>
+
+                        includes(answer.text) ||
+
+                        includes(answer.model)
+
+                    )
+
+                  );
+
+                }
+
+                return false;
+
+              }
+
+            );
+
+          }
+
+          if (this.sort === "title") {
+
+            items.sort(
+
+              (a, b) =>
+
+                a.title.localeCompare(
+                  b.title,
+                  "zh-CN"
+                )
+
+            );
+
+          } else if (
+            this.sort === "oldest"
+          ) {
+
+            items.sort(
+
+              (a, b) =>
+
+                getTimestamp(a.updatedAt) -
+
+                getTimestamp(b.updatedAt)
+
+            );
+
+          } else if (
+            this.sort === "favorite"
+          ) {
+
+            items.sort(
+
+              (a, b) =>
+
+                Number(b.favorite) -
+
+                Number(a.favorite) ||
+
+                getTimestamp(b.updatedAt) -
+
+                getTimestamp(a.updatedAt)
+
+            );
+
+          } else {
+
+            items.sort(
+
+              (a, b) =>
+
+                getTimestamp(b.updatedAt) -
+
+                getTimestamp(a.updatedAt)
+
+            );
+
+          }
+
+          return items;
+
+        }
+
+        /* ==============================================================
+           11. 数据统计
+           ============================================================== */
+
+        renderStats() {
+
+          const items = Array.from(
+            this.records.values()
+          );
+
+          const count = (type) =>
+
+            items.filter(
+
+              (item) =>
+                item.type === type
+
+            ).length;
+
+          this.find(
+            "pasImageCount"
+          ).textContent =
+            String(count("image"));
+
+          this.find(
+            "pasChatCount"
+          ).textContent =
+            String(count("chat"));
+
+          this.find(
+            "pasParallelCount"
+          ).textContent =
+            String(count("parallel"));
+
+          this.find(
+            "pasFavoriteCount"
+          ).textContent =
+
+            String(
+
+              items.filter(
+                (item) => item.favorite
+              ).length
+
+            );
+
+          const prompts =
+            window.ParallelPrompts
+              ?.getWorkspace();
+
+          this.find(
+            "pasTemplateCount"
+          ).textContent =
+
+            String(
+
+              prompts?.getAllTemplates()
+                .length || 0
+
+            );
+
+        }
+
+        render() {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          this.renderStats();
+
+          this.updateTemplateVisibility();
+
+          if (
+
+            this.tab === "templates" ||
+
+            this.tab === "storage"
+
+          ) {
+            return;
+          }
+
+          const items =
+            this.getFilteredRecords();
+
+          const grid =
+            this.find("pasGrid");
+
+          const fragment =
+            document.createDocumentFragment();
+
+          for (
+
+            const record of
+            items.slice(0, this.limit)
+
+          ) {
+
+            fragment.appendChild(
+
+              this.createCard(record)
+
+            );
+
+          }
+
+          grid.replaceChildren(fragment);
+
+          this.find(
+            "pasCurrentTitle"
+          ).textContent =
+            TAB_NAMES[this.tab];
+
+          this.find(
+            "pasResultCount"
+          ).textContent =
+            `${items.length} 项`;
+
+          this.find(
+            "pasLoadMore"
+          ).classList.toggle(
+
+            "hidden",
+
+            items.length <= this.limit
+
+          );
+
+          this.find(
+            "pasEmpty"
+          ).classList.toggle(
+
+            "hidden",
+
+            items.length > 0
+
+          );
+
+          if (!items.length) {
+
+            this.find(
+              "pasEmptyTitle"
+            ).textContent =
+
+              this.query
+
+                ? "没有找到匹配资产"
+
+                : this.tab === "favorite"
+
+                  ? "还没有收藏内容"
+
+                  : "暂无创作记录";
+
+            this.find(
+              "pasEmptyText"
+            ).textContent =
+
+              this.query
+
+                ? "请尝试其他关键词。"
+
+                : "完成对话、绘图或并行评测后，记录将在这里显示。";
+
+          }
+
+          this.updateSelection();
+
+        }
+
+        /* ==============================================================
+           12. 创建资产卡片
+           ============================================================== */
+
+        createCard(record) {
+
+          const card = create(
+            "article",
+            "pas-card"
+          );
+
+          card.classList.toggle(
+
+            "selected",
+
+            this.selected.has(record.key)
+
+          );
+
+          const top = create(
+            "div",
+            "pas-card-top"
+          );
+
+          const left = create(
+            "div",
+            "pas-inline"
+          );
+
+          if (this.selectionMode) {
+
+            const check =
+              document.createElement(
+                "input"
+              );
+
+            check.type = "checkbox";
+
+            check.className =
+              "pas-check";
+
+            check.checked =
+              this.selected.has(
+                record.key
+              );
+
+            check.setAttribute(
+
+              "aria-label",
+
+              `选择${record.title}`
+
+            );
+
+            check.addEventListener(
+
+              "change",
+
+              () => {
+
+                if (check.checked) {
+
+                  this.selected.add(
+                    record.key
+                  );
+
+                } else {
+
+                  this.selected.delete(
+                    record.key
+                  );
+
+                }
+
+                card.classList.toggle(
+
+                  "selected",
+
+                  check.checked
+
+                );
+
+                this.updateSelection();
+
+              }
+
+            );
+
+            left.appendChild(check);
+
+          }
+
+          left.appendChild(
+
+            chip(
+
+              TYPE_NAMES[record.type],
+
+              "chip-accent"
+
+            )
+
+          );
+
+          const favorite = button(
+
+            record.favorite
+              ? "★"
+              : "☆",
+
+            () => {
+
+              this.toggleFavorite(
+                record.key
+              );
+
+            },
+
+            "pas-favorite"
+
+          );
+
+          favorite.classList.toggle(
+
+            "active",
+
+            record.favorite
+
+          );
+
+          favorite.setAttribute(
+
+            "aria-label",
+
+            record.favorite
+
+              ? "取消收藏"
+
+              : "收藏资产"
+
+          );
+
+          top.append(
+            left,
+            favorite
+          );
+
+          card.appendChild(top);
+
+          if (record.type === "image") {
+
+            card.appendChild(
+              this.createImageStage(record)
+            );
+
+          } else {
+
+            card.appendChild(
+              this.createRecordBanner(record)
+            );
+
+          }
+
+          const body = create(
+            "div",
+            "pas-card-content"
+          );
+
+          const title = create(
+
+            "h3",
+
+            "pas-card-title",
+
+            record.title.length > 55
+
+              ? record.title.slice(0, 55) +
+                "…"
+
+              : record.title
+
+          );
+
+          title.title = record.title;
+
+          const text = create(
+
+            "p",
+
+            "pas-card-text",
+
+            this.getDescription(record)
+
+          );
+
+          const meta = create(
+            "div",
+            "pas-card-meta"
+          );
+
+          if (record.type === "image") {
+
+            meta.append(
+
+              chip(
+                record.data.imageSize ||
+                "默认"
+              ),
+
+              chip(
+                record.data.ratio ||
+                "自动"
+              ),
+
+              chip(
+                record.data.styleName ||
+                "无风格"
+              )
+
+            );
+
+          }
+
+          if (record.type === "parallel") {
+
+            meta.appendChild(
+
+              chip(
+
+                record.data.judge
+
+                  ? "含终审"
+
+                  : "无终审",
+
+                record.data.judge
+
+                  ? "chip-success"
+
+                  : ""
+
+              )
+
+            );
+
+          }
+
+          meta.appendChild(
+
+            create(
+
+              "span",
+
+              "",
+
+              formatDate(record.updatedAt)
+
+            )
+
+          );
+
+          body.append(
+            title,
+            text,
+            meta
+          );
+
+          const actions = create(
+            "div",
+            "pas-card-footer"
+          );
+
+          actions.appendChild(
+
+            button(
+
+              "查看",
+
+              () => this.showDetail(record)
+
+            )
+
+          );
+
+          if (record.type === "image") {
+
+            actions.append(
+
+              button(
+
+                "下载",
+
+                () => this.downloadImage(record),
+
+                "btn btn-primary btn-sm"
+
+              ),
+
+              button(
+
+                "复用",
+
+                () => this.reuseImage(record)
+
+              )
+
+            );
+
+          }
+
+          if (record.type === "chat") {
+
+            actions.append(
+
+              button(
+
+                "继续对话",
+
+                () => this.restoreConversation(
+                  record
+                ),
+
+                "btn btn-primary btn-sm"
+
+              ),
+
+              button(
+
+                "导出",
+
+                () => this.exportRecord(record)
+
+              )
+
+            );
+
+          }
+
+          if (record.type === "parallel") {
+
+            actions.append(
+
+              button(
+
+                "复用问题",
+
+                () => this.reuseParallel(record),
+
+                "btn btn-primary btn-sm"
+
+              ),
+
+              button(
+
+                "导出",
+
+                () => this.exportRecord(record)
+
+              )
+
+            );
+
+          }
+
+          actions.appendChild(
+
+            button(
+
+              "删除",
+
+              () => this.deleteRecords([
+                record.key
+              ]),
+
+              "btn btn-danger btn-sm"
+
+            )
+
+          );
+
+          card.append(
+            body,
+            actions
+          );
+
+          return card;
+
+        }
+
+        getDescription(record) {
+
+          const data =
+            record.data;
+
+          if (record.type === "image") {
+
+            return [
+
+              data.modelDisplay ||
+              data.modelId ||
+              "绘图模型",
+
+              data.prompt || ""
+
+            ].join("\n");
+
+          }
+
+          if (record.type === "chat") {
+
+            const last =
+              data.messages[
+                data.messages.length - 1
+              ];
+
+            return String(
+
+              last?.text ||
+
+              "包含图片或其他消息"
+
+            ).slice(0, 300);
+
+          }
+
+          if (record.type === "parallel") {
+
+            return String(
+
+              data.judge?.text ||
+
+              data.answers.find(
+
+                (item) =>
+                  item.status === "success"
+
+              )?.text ||
+
+              "暂无有效模型回答"
+
+            ).slice(0, 350);
+
+          }
+
+          return "";
+
+        }
+
+        createImageStage(record) {
+
+          const stage = create(
+            "div",
+            "pas-image-stage"
+          );
+
+          const image =
+            document.createElement("img");
+
+          const url =
+            safeImage(record.data.url);
+
+          const failed = () => {
+
+            const error = create(
+              "div",
+              "pas-image-error"
+            );
+
+            error.append(
+
+              create(
+                "div",
+                "pas-image-error-icon",
+                "▧"
+              ),
+
+              create(
+
+                "span",
+
+                "",
+
+                "图片暂时无法加载，地址可能已经过期。"
+
+              )
+
+            );
+
+            stage.replaceChildren(error);
+
+          };
+
+          if (!url) {
+
+            failed();
+
+            return stage;
+
+          }
+
+          image.loading = "lazy";
+
+          image.referrerPolicy =
+            "no-referrer";
+
+          image.alt =
+            record.title;
+
+          image.addEventListener(
+
+            "click",
+
+            () => this.showDetail(record)
+
+          );
+
+          image.addEventListener(
+
+            "error",
+
+            failed,
+
+            {
+              once: true
+            }
+
+          );
+
+          image.src = url;
+
+          stage.appendChild(image);
+
+          return stage;
+
+        }
+
+        createRecordBanner(record) {
+
+          const banner = create(
+            "div",
+            "pas-record-banner"
+          );
+
+          const chat =
+            record.type === "chat";
+
+          const count = chat
+
+            ? record.data.messages.length
+
+            : record.data.answers.length;
+
+          banner.append(
+
+            create(
+
+              "div",
+
+              "pas-record-icon",
+
+              chat ? "▤" : "⇄"
+
+            ),
+
+            create(
+
+              "div",
+
+              "pas-record-count",
+
+              `${count} ${chat ? "条" : "路"}`
+
+            )
+
+          );
+
+          return banner;
+
+        }
+
+        /* ==============================================================
+           13. 收藏与批量管理
+           ============================================================== */
+
+        toggleFavorite(key) {
+
+          const record =
+            this.records.get(key);
+
+          if (!record) return;
+
+          record.favorite =
+            !record.favorite;
+
+          this.persist([record]);
+
+          this.render();
+
+          studio.showToast(
+
+            record.favorite
+
+              ? "已添加到收藏。"
+
+              : "已取消收藏。",
+
+            "success"
+
+          );
+
+        }
+
+        updateSelection() {
+
+          const items =
+            this.getFilteredRecords();
+
+          this.find(
+            "pasSelection"
+          ).classList.toggle(
+
+            "hidden",
+
+            !this.selectionMode
+
+          );
+
+          this.find(
+            "pasSelectMode"
+          ).textContent =
+
+            this.selectionMode
+
+              ? "退出批量"
+
+              : "批量管理";
+
+          this.find(
+            "pasSelectedCount"
+          ).textContent =
+            `已选 ${this.selected.size} 项`;
+
+          this.find(
+            "pasDeleteSelected"
+          ).disabled =
+            !this.selected.size;
+
+          this.find(
+            "pasExportSelected"
+          ).disabled =
+            !this.selected.size;
+
+          const selectAll =
+            this.find("pasSelectAll");
+
+          selectAll.checked =
+
+            items.length > 0 &&
+
+            items.every(
+
+              (item) =>
+                this.selected.has(item.key)
+
+            );
+
+          selectAll.indeterminate =
+
+            !selectAll.checked &&
+
+            items.some(
+
+              (item) =>
+                this.selected.has(item.key)
+
+            );
+
+        }
+
+        async deleteRecords(
+          keys,
+          confirmed = false
+        ) {
+
+          if (
+
+            !keys.length ||
+
+            !this.ready ||
+
+            !this.isCurrent()
+
+          ) {
+            return;
+          }
+
+          const chat =
+            ai.getChatInstance();
+
+          const items = keys
+
+            .map(
+              (key) =>
+                this.records.get(key)
+            )
+
+            .filter(Boolean);
+
+          const chatIds =
+            new Set(
+
+              items
+
+                .filter(
+                  (item) =>
+                    item.type === "chat"
+                )
+
+                .map(
+                  (item) =>
+                    item.id
+                )
+
+            );
+
+          if (
+
+            chatIds.size &&
+
+            chat?.abortController
+
+          ) {
+
+            studio.showToast(
+
+              "请先停止正在生成的聊天回答。",
+
+              "warning"
+
+            );
+
+            return;
+
+          }
+
+          if (
+
+            !confirmed &&
+
+            !window.confirm(
+
+              `确定删除所选 ${items.length} 项本机资产吗？` +
+
+              "\n\n该操作不会删除服务商账户或积分。"
+
+            )
+
+          ) {
+            return;
+          }
+
+          const deleted =
+            items.map(
+              (item) => item.key
+            );
+
+          for (const key of deleted) {
+
+            this.records.delete(key);
+
+            this.selected.delete(key);
+
+          }
+
+          if (chat && chatIds.size) {
+
+            const remaining =
+              ai.getConversations()
+                .filter(
+
+                  (item) =>
+                    !chatIds.has(item.id)
+
+                );
+
+            if (
+              chatIds.has(
+                chat.activeConversationId
+              )
+            ) {
+
+              chat.uploads = [];
+
+              chat.setInput("");
+
+              chat.renderUploads();
+
+            } else {
+
+              const index =
+                remaining.findIndex(
+
+                  (item) =>
+                    item.id ===
+                    chat.activeConversationId
+
+                );
+
+              if (index > 0) {
+
+                const [active] =
+                  remaining.splice(
+                    index,
+                    1
+                  );
+
+                remaining.unshift(active);
+
+              }
+
+            }
+
+            ai.replaceConversations(
+              remaining
+            );
+
+          }
+
+          this.render();
+
+          const saved =
+            await this.persist(
+              [],
+              deleted
+            );
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          studio.showToast(
+
+            saved
+
+              ? `已删除 ${deleted.length} 项本机资产。`
+
+              : "当前页面已移除，数据库删除未确认。",
+
+            saved
+              ? "success"
+              : "warning"
+
+          );
+
+          this.updateStorageInfo();
+
+        }
+
+        /* ==============================================================
+           14. 查看资产详情
+           ============================================================== */
+
+        showDetail(record) {
+
+          const dialog =
+            this.find("pasDetailDialog");
+
+          const body =
+            this.find("pasDetailBody");
+
+          this.find(
+            "pasDetailTitle"
+          ).textContent =
+
+            `${TYPE_NAMES[record.type]} · ${record.title}`;
+
+          body.replaceChildren();
+
+          if (record.type === "image") {
+
+            const url =
+              safeImage(record.data.url);
+
+            if (url) {
+
+              const image =
+                document.createElement(
+                  "img"
+                );
+
+              image.alt =
+                record.title;
+
+              image.referrerPolicy =
+                "no-referrer";
+
+              image.src = url;
+
+              body.appendChild(image);
+
+            }
+
+            body.append(
+
+              this.detailBlock(
+
+                "原始提示词",
+
+                record.data.prompt,
+
+                false
+
+              ),
+
+              this.detailBlock(
+
+                "实际生成提示词",
+
+                record.data.finalPrompt,
+
+                false
+
+              ),
+
+              this.detailBlock(
+
+                "生成参数",
+
+                [
+
+                  `模型：${record.data.modelId || "—"}`,
+
+                  `分辨率：${record.data.imageSize || "默认"}`,
+
+                  `比例：${record.data.ratio || "自动"}`,
+
+                  `风格：${record.data.styleName || "无风格"}`,
+
+                  `时间：${formatDate(record.createdAt)}`
+
+                ].join("\n"),
+
+                false
+
+              )
+
+            );
+
+          }
+
+          if (record.type === "chat") {
+
+            for (
+
+              const message of
+              record.data.messages
+
+            ) {
+
+              const user =
+                message.role === "user";
+
+              const block =
+                this.detailBlock(
+
+                  user
+
+                    ? "你"
+
+                    : message.modelDisplay ||
+                      "AI助手",
+
+                  message.text || "",
+
+                  !user && !message.error
+
+                );
+
+              if (user) {
+
+                block.classList.add(
+                  "user"
+                );
+
+              }
+
+              if (
+
+                Array.isArray(
+                  message.images
+                ) &&
+
+                message.images.length
+
+              ) {
+
+                const images = create(
+                  "div",
+                  "pas-detail-images"
+                );
+
+                for (
+                  const item of message.images
+                ) {
+
+                  if (
+
+                    !ai.isSafeImageDataUrl(
+                      item.url
+                    )
+
+                  ) {
+                    continue;
+                  }
+
+                  const image =
+                    document.createElement(
+                      "img"
+                    );
+
+                  image.src = item.url;
+
+                  image.alt =
+                    item.name || "参考图片";
+
+                  images.appendChild(image);
+
+                }
+
+                block.appendChild(images);
+
+              }
+
+              body.appendChild(block);
+
+            }
+
+          }
+
+          if (record.type === "parallel") {
+
+            const report =
+              record.data;
+
+            body.appendChild(
+
+              this.detailBlock(
+
+                "原始问题",
+
+                report.question,
+
+                false
+
+              )
+
+            );
+
+            for (
+              const answer of report.answers
+            ) {
+
+              body.appendChild(
+
+                this.detailBlock(
+
+                  `模型 ${answer.id} · ${answer.model}`,
+
+                  answer.text ||
+
+                  answer.error ||
+
+                  "无有效内容",
+
+                  Boolean(answer.text)
+
+                )
+
+              );
+
+            }
+
+            if (report.judge?.text) {
+
+              body.appendChild(
+
+                this.detailBlock(
+
+                  `⚖ 终审裁判 · ${report.judge.model}`,
+
+                  report.judge.text,
+
+                  true
+
+                )
+
+              );
+
+            }
+
+          }
+
+          if (!dialog.open) {
+
+            dialog.showModal();
+
+          }
+
+          body.scrollTop = 0;
+
+        }
+
+        detailBlock(
+          title,
+          text,
+          markdown = false
+        ) {
+
+          const block = create(
+            "section",
+            "pas-detail-message"
+          );
+
+          const heading = create(
+            "div",
+            "pas-detail-title",
+            title
+          );
+
+          const content = create(
+            "div",
+            "pas-detail-text"
+          );
+
+          if (markdown) {
+
+            content.style.whiteSpace =
+              "normal";
+
+            ai.renderMarkdown(
+
+              content,
+
+              String(text || "")
+
+            );
+
+          } else {
+
+            content.textContent =
+              String(text || "");
+
+          }
+
+          block.append(
+            heading,
+            content
+          );
+
+          if (text) {
+
+            const copy = button(
+
+              "复制内容",
+
+              () => ai.copyText(text),
+
+              "btn btn-ghost btn-sm"
+
+            );
+
+            copy.style.marginTop =
+              "10px";
+
+            block.appendChild(copy);
+
+          }
+
+          return block;
+
+        }
+
+        /* ==============================================================
+           15. 图片下载与参数复用
+           ============================================================== */
+
+        async downloadImage(record) {
+
+          const tools =
+            window.ParallelImageTools;
+
+          if (!tools) {
+
+            studio.showToast(
+              "图片下载模块尚未加载。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          try {
+
+            const started =
+              await tools.downloadImage(
+
+                record.data.url,
+
+                `Parallel-Image-${record.id}`
+
+              );
+
+            if (started) {
+
+              studio.showToast(
+                "图片下载已开始。",
+                "success"
+              );
+
+            }
+
+          } catch (error) {
+
+            studio.showToast(
+
+              error.message ||
+              "图片下载失败。",
+
+              "error"
+
+            );
+
+          }
+
+        }
+
+        reuseImage(record) {
+
+          const module =
+            window.ParallelImage;
+
+          const workspace =
+            module?.getWorkspace();
+
+          if (!workspace) {
+
+            studio.showToast(
+              "绘图工作台尚未加载。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          if (
+
+            workspace.busy ||
+
+            workspace.executor
+              ?.processingReferences ||
+
+            workspace.executor
+              ?.improveController
+
+          ) {
+
+            studio.showToast(
+              "请等待当前绘图任务结束。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          const data =
+            record.data;
+
+          if (
+
+            (
+
+              workspace.getPrompt() ||
+
+              workspace.references.length
+
+            ) &&
+
+            !window.confirm(
+
+              "复用此作品将替换当前绘图提示词及参数，" +
+
+              "并清空正在编辑的参考图。确定继续吗？"
+
+            )
+
+          ) {
+            return;
+          }
+
+          const listed =
+            module.getModels().some(
+
+              (item) =>
+                item.id === data.modelId
+
+            );
+
+          workspace.applySettings({
+
+            model:
+
+              listed
+
+                ? data.modelId
+
+                : "__custom__",
+
+            customModel:
+
+              listed
+
+                ? ""
+
+                : data.modelId || "",
+
+            size:
+
+              ["1K", "2K", "4K"]
+                .includes(data.imageSize)
+
+                ? data.imageSize
+
+                : "1K",
+
+            ratio:
+              data.ratio || "auto",
+
+            style:
+              data.style || "none",
+
+            quantity: 1
+
+          });
+
+          workspace.find(
+            "piNegativePrompt"
+          ).value = "";
+
+          workspace.references = [];
+
+          workspace.executor
+            ?.renderReferences();
+
+          module.setPrompt(
+
+            data.prompt ||
+            data.finalPrompt ||
+            ""
+
+          );
+
+          studio.showToast(
+
+            "已恢复提示词和已保存的基础参数，尚未生成图片。",
+
+            "success"
+
+          );
+
+        }
+
+        reuseParallel(record) {
+
+          const arena =
+            window.ParallelArena;
+
+          const workspace =
+            arena?.getWorkspace();
+
+          if (!workspace) {
+
+            studio.showToast(
+              "并行工作台尚未加载。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          if (
+
+            workspace.busy ||
+
+            workspace.judgeBusy ||
+
+            workspace.uploading
+
+          ) {
+
+            studio.showToast(
+              "请先等待当前并行任务结束。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          if (
+
+            (
+
+              workspace.getQuestion() ||
+
+              workspace.references.length
+
+            ) &&
+
+            !window.confirm(
+
+              "复用历史问题将替换当前输入内容并清空参考图片，确定继续吗？"
+
+            )
+
+          ) {
+            return;
+          }
+
+          workspace.references = [];
+
+          workspace.renderReferences();
+
+          arena.setQuestion(
+            record.data.question || ""
+          );
+
+          studio.showToast(
+
+            "已恢复历史问题。原报告不包含参考图，请按需重新上传。",
+
+            "success"
+
+          );
+
+        }
+
+        /* ==============================================================
+           16. 导出单项资产
+           ============================================================== */
+
+        exportRecord(record) {
+
+          const lines = [
+
+            `# ${record.title}`,
+
+            "",
+
+            `导出时间：${formatDate(Date.now())}`,
+
+            "",
+
+            "---",
+
+            ""
+
+          ];
+
+          if (record.type === "chat") {
+
+            for (
+
+              const message of
+              record.data.messages
+
+            ) {
+
+              lines.push(
+
+                `## ${
+                  message.role === "user"
+
+                    ? "你"
+
+                    : message.modelDisplay ||
+                      "AI助手"
+                }`,
+
+                "",
+
+                message.text || "",
+
+                ""
+
+              );
+
+              if (message.images?.length) {
+
+                lines.push(
+
+                  `> 此消息附带 ${message.images.length} 张图片。`,
+
+                  ""
+
+                );
+
+              }
+
+              lines.push(
+                "---",
+                ""
+              );
+
+            }
+
+          }
+
+          if (record.type === "parallel") {
+
+            const report =
+              record.data;
+
+            lines.push(
+
+              "## 原始问题",
+
+              "",
+
+              report.question,
+
+              "",
+
+              "---",
+
+              ""
+
+            );
+
+            for (
+              const answer of report.answers
+            ) {
+
+              lines.push(
+
+                `## 模型 ${answer.id}：${answer.model}`,
+
+                "",
+
+                `状态：${answer.status}`,
+
+                "",
+
+                `用时：${ai.formatDuration(
+                  answer.durationMs
+                )}`,
+
+                "",
+
+                answer.text ||
+
+                answer.error ||
+
+                "没有回答",
+
+                "",
+
+                "---",
+
+                ""
+
+              );
+
+            }
+
+            if (report.judge?.text) {
+
+              lines.push(
+
+                "## 智能终审",
+
+                "",
+
+                `裁判模型：${report.judge.model}`,
+
+                "",
+
+                report.judge.text,
+
+                ""
+
+              );
+
+            }
+
+          }
+
+          ai.downloadText(
+
+            `${record.title.slice(0, 45)}.md`,
+
+            lines.join("\n"),
+
+            "text/markdown;charset=utf-8"
+
+          );
+
+          studio.showToast(
+            "记录已导出。",
+            "success"
+          );
+
+        }
+
+        /* ==============================================================
+           17. JSON资产备份
+           ============================================================== */
+
+        exportBackup(selectedOnly = false) {
+
+          let items = Array.from(
+            this.records.values()
+          );
+
+          if (selectedOnly) {
+
+            items = items.filter(
+
+              (item) =>
+                this.selected.has(item.key)
+
+            );
+
+          }
+
+          if (!items.length) {
+
+            studio.showToast(
+              "没有可导出的资产。",
+              "warning"
+            );
+
+            return;
+
+          }
+
+          const confirmed = window.confirm(
+
+            `准备导出 ${items.length} 项资产。` +
+
+            "\n\n备份可能包含私人聊天内容、参考图片及作品链接，" +
+
+            "请妥善保管文件。" +
+
+            "\n\n确定继续吗？"
+
+          );
+
+          if (!confirmed) return;
+
+          try {
+
+            const data = {
+
+              application:
+                "Parallel AI Studio",
+
+              type:
+                "asset-backup",
+
+              version: 1,
+
+              exportedAt:
+                new Date().toISOString(),
+
+              records:
+
+                items.map(
+
+                  (item) => ({
+
+                    id: item.id,
+
+                    type: item.type,
+
+                    title: item.title,
+
+                    favorite:
+                      item.favorite,
+
+                    createdAt:
+                      item.createdAt,
+
+                    updatedAt:
+                      item.updatedAt,
+
+                    data:
+                      item.data
+
+                  })
+
+                )
+
+            };
+
+            const json =
+              JSON.stringify(data);
+
+            const bytes =
+              new Blob([json]).size;
+
+            if (
+              bytes > CONFIG.maxBackupBytes
+            ) {
+
+              throw new Error(
+                "备份超过64 MB，请使用批量管理分组选中导出。"
+              );
+
+            }
+
+            ai.downloadText(
+
+              `Parallel-Assets-${Date.now()}.json`,
+
+              json,
+
+              "application/json;charset=utf-8"
+
+            );
+
+            studio.showToast(
+
+              `已发起 ${items.length} 项资产备份下载。`,
+
+              "success"
+
+            );
+
+          } catch (error) {
+
+            studio.showToast(
+
+              error.message ||
+              "导出失败，请分批导出。",
+
+              "error"
+
+            );
+
+          }
+
+        }
+
+        /* ==============================================================
+           18. 浏览器数据容量
+           ============================================================== */
+
+        async updateStorageInfo() {
+
+          if (!this.isCurrent()) {
+            return;
+          }
+
+          const value =
+            this.find("pasStorageValue");
+
+          const description =
+            this.find("pasStorageDescription");
+
+          const meter =
+            this.find("pasStorageMeter");
+
+          this.find(
+            "pasDatabaseStatus"
+          ).textContent =
+
+            this.storageAvailable
+
+              ? "IndexedDB"
+
+              : "临时模式";
+
+          try {
+
+            if (
+              !navigator.storage?.estimate
+            ) {
+
+              throw new Error(
+                "当前浏览器不支持容量估算。"
+              );
+
+            }
+
+            const estimate =
+              await navigator.storage.estimate();
+
+            if (!this.isCurrent()) {
+              return;
+            }
+
+            const usage =
+              Number(estimate.usage || 0);
+
+            const quota =
+              Number(estimate.quota || 0);
+
+            const percent = quota
+
+              ? Math.min(
+                  100,
+                  usage / quota * 100
+                )
+
+              : 0;
+
+            value.textContent =
+
+              `${formatBytes(usage)} / ` +
+
+              `${formatBytes(quota)}`;
+
+            meter.style.width =
+              `${percent}%`;
+
+            meter.style.background =
+
+              percent > 85
+
+                ? "var(--danger)"
+
+                : "var(--accent-grad)";
+
+            description.textContent =
+
+              `当前账户共 ${this.records.size} 项资产。` +
+
+              `浏览器估算本站已使用 ${percent.toFixed(2)}% 存储空间。` +
+
+              "该容量为整个网站来源的估算值，并非单账户容量。";
+
+          } catch {
+
+            value.textContent =
+              `${this.records.size} 项`;
+
+            description.textContent =
+
+              "当前浏览器无法提供准确的存储容量估算。";
+
+            meter.style.width = "0%";
+
+          }
+
+        }
+
+        async clearAll() {
+
+          if (
+
+            !this.ready ||
+
+            !this.isCurrent()
+
+          ) {
+            return;
+          }
+
+          const chat =
+            ai.getChatInstance();
+
+          if (
+
+            chat?.abortController ||
+
+            window.ParallelImage
+              ?.getWorkspace()?.busy ||
+
+            window.ParallelArenaTools
+              ?.isRunning()
+
+          ) {
+
+            studio.showToast(
+
+              "请先结束正在运行的AI任务。",
+
+              "warning"
+
+            );
+
+            return;
+
+          }
+
+          const confirmation =
+            window.prompt(
+
+              "将清空当前账户在本机资产中心保存的全部记录。" +
+
+              "\n\n该操作无法直接撤销。" +
+
+              "\n\n请输入：确认清空"
+
+            );
+
+          if (
+            confirmation !== "确认清空"
+          ) {
+
+            return;
+
+          }
+
+          await this.deleteRecords(
+
+            Array.from(
+              this.records.keys()
+            ),
+
+            true
+
+          );
+
+        }
+
+        /* ==============================================================
+           19. 云端同步适配器
+           不直接调用尚未实现的API接口。
+           ============================================================== */
+
+        attachCloudAdapter(adapter) {
+
+          if (
+
+            !adapter ||
+
+            typeof adapter.upload !==
+              "function" ||
+
+            typeof adapter.download !==
+              "function"
+
+          ) {
+
+            throw new Error(
+              "云端同步适配器格式无效。"
+            );
+
+          }
+
+          this.cloudAdapter =
+            adapter;
+
+          this.find(
+            "pasCloudUpload"
+          ).disabled = false;
+
+          this.find(
+            "pasCloudDownload"
+          ).disabled = false;
+
+          const status = this.find(
+            "pasCloudStatus"
+          );
+
+          status.textContent =
+            "同步接口已接入";
+
+          status.className =
+            "chip chip-accent";
+
+        }
+
+        async cloudAction(action) {
+
+          if (
+            !this.cloudAdapter ||
+            !this.isCurrent()
+          ) {
+            return;
+          }
+
+          const upload =
+            this.find("pasCloudUpload");
+
+          const download =
+            this.find("pasCloudDownload");
+
+          upload.disabled = true;
+
+          download.disabled = true;
+
+          try {
+
+            await this.cloudAdapter[action](
+              this
+            );
+
+          } catch (error) {
+
+            if (this.isCurrent()) {
+
+              studio.showToast(
+
+                error.message ||
+                "云端同步操作失败。",
+
+                "error"
+
+              );
+
+            }
+
+          } finally {
+
+            if (this.isCurrent()) {
+
+              upload.disabled = false;
+
+              download.disabled = false;
+
+            }
+
+          }
+
+        }
+
+        /* ==============================================================
+           20. 事件绑定
+           ============================================================== */
+
+        bindEvents() {
+
+          for (
+
+            const element of this.all(
+              "[data-pas-tab]"
+            )
+
+          ) {
+
+            this.listen(
+
+              element,
+
+              "click",
+
+              () => {
+
+                this.switchTab(
+
+                  element.dataset.pasTab
+
+                );
+
+              }
+
+            );
+
+          }
+
+          for (
+
+            const element of this.all(
+              "[data-pas-open]"
+            )
+
+          ) {
+
+            this.listen(
+
+              element,
+
+              "click",
+
+              () => {
+
+                this.switchTab(
+
+                  element.dataset.pasOpen
+
+                );
+
+              }
+
+            );
+
+          }
+
+          this.listen(
+
+            this.find("pasSearch"),
+
+            "input",
+
+            (event) => {
+
+              this.query =
+                event.target.value;
+
+              this.limit =
+                CONFIG.pageSize;
+
+              this.selected.clear();
+
+              this.render();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pasSort"),
+
+            "change",
+
+            (event) => {
+
+              this.sort =
+                event.target.value;
+
+              this.render();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pasLoadMore"),
+
+            "click",
+
+            () => {
+
+              this.limit +=
+                CONFIG.pageSize;
+
+              this.render();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pasSelectMode"),
+
+            "click",
+
+            () => {
+
+              this.selectionMode =
+                !this.selectionMode;
+
+              this.selected.clear();
+
+              this.render();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pasSelectAll"),
+
+            "change",
+
+            (event) => {
+
+              this.selected.clear();
+
+              if (event.target.checked) {
+
+                for (
+
+                  const item of
+                  this.getFilteredRecords()
+
+                ) {
+
+                  this.selected.add(
+                    item.key
+                  );
+
+                }
+
+              }
+
+              this.render();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pasDeleteSelected"),
+
+            "click",
+
+            () => {
+
+              this.deleteRecords(
+
+                Array.from(
+                  this.selected
+                )
+
+              );
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pasExportSelected"),
+
+            "click",
+
+            () => this.exportBackup(true)
+
+          );
+
+          this.listen(
+
+            this.find("pasExportAll"),
+
+            "click",
+
+            () => this.exportBackup(false)
+
+          );
+
+          this.listen(
+
+            this.find("pasBackup"),
+
+            "click",
+
+            () => this.exportBackup(false)
+
+          );
+
+          this.listen(
+
+            this.find("pasClearAll"),
+
+            "click",
+
+            () => this.clearAll()
+
+          );
+
+          this.listen(
+
+            this.find("pasRefreshStorage"),
+
+            "click",
+
+            () => this.updateStorageInfo()
+
+          );
+
+          this.listen(
+
+            this.find("pasRefresh"),
+
+            "click",
+
+            () => {
+
+              this.render();
+
+              this.updateStorageInfo();
+
+              studio.showToast(
+                "当前资产视图已刷新。",
+                "success"
+              );
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pasCloudUpload"),
+
+            "click",
+
+            () => this.cloudAction(
+              "upload"
+            )
+
+          );
+
+          this.listen(
+
+            this.find("pasCloudDownload"),
+
+            "click",
+
+            () => this.cloudAction(
+              "download"
+            )
+
+          );
+
+          this.listen(
+
+            this.find("pasDetailClose"),
+
+            "click",
+
+            () => {
+
+              this.find(
+                "pasDetailDialog"
+              ).close();
+
+            }
+
+          );
+
+          this.listen(
+
+            this.find("pasDetailDialog"),
+
+            "close",
+
+            () => {
+
+              this.find(
+                "pasDetailBody"
+              ).replaceChildren();
+
+            }
+
+          );
+
+          /* 第3段聊天记录事件 */
+
+          this.listen(
+
+            window,
+
+            "pai:conversation-changed",
+
+            (event) =>
+              this.handleConversation(event)
+
+          );
+
+          /* 第4.2段图片创作事件 */
+
+          this.listen(
+
+            window,
+
+            "pai:gallery-item-created",
+
+            (event) =>
+              this.handleGallery(event)
+
+          );
+
+          /* 第5.2段并行报告事件 */
+
+          this.listen(
+
+            window,
+
+            "pai:parallel-completed",
+
+            (event) =>
+              this.handleParallel(event)
+
+          );
+
+          /* 第7.1段模板页面打开事件 */
+
+          this.listen(
+
+            window,
+
+            "pai:open-prompt-library",
+
+            () => {
+
+              if (this.isCurrent()) {
+
+                this.switchTab(
+                  "templates"
+                );
+
+              }
+
+            }
+
+          );
+
+          /* 第7.2段模板数量发生变化 */
+
+          this.listen(
+
+            window,
+
+            "pai:personal-template-changed",
+
+            () => {
+
+              if (this.isCurrent()) {
+
+                this.renderStats();
+
+              }
+
+            }
+
+          );
+
+          this.listen(
+
+            window,
+
+            "pai:prompt-library-mounted",
+
+            () => {
+
+              if (this.isCurrent()) {
+
+                this.updateTemplateVisibility();
+
+                this.renderStats();
+
+              }
+
+            }
+
+          );
+
+          this.listen(
+
+            window,
+
+            "pai:chat-mounted",
+
+            () => {
+
+              if (
+                this.isCurrent() &&
+                this.ready
+              ) {
+
+                this.restoreChatHistory();
+
+              }
+
+            }
+
+          );
+
+          /*
+           * 点击绘图页面原来的“我的画廊”按钮时，
+           * 自动进入资产中心的图片分类。
+           */
+
+          this.listen(
+
+            document,
+
+            "click",
+
+            (event) => {
+
+              if (!this.isCurrent()) {
+                return;
+              }
+
+              const gallery =
+                event.target.closest(
+
+                  '#page-image [data-view-link="library"]'
+
+                );
+
+              if (gallery) {
+
+                this.switchTab("image");
+
+                return;
+
+              }
+
+              const navigation =
+                event.target.closest(
+
+                  '.rail-btn[data-view="library"]'
+
+                );
+
+              if (navigation) {
+
+                this.render();
+
+              }
+
+            }
+
+          );
+
+        }
+
+        /* ==============================================================
+           21. 账户退出清理
+           ============================================================== */
+
+        destroy() {
+
+          if (this.disposed) return;
+
+          this.disposed = true;
+
+          this.events.abort();
+
+          window.clearTimeout(
+            this.renderTimer
+          );
+
+          const dialog = this.find(
+            "pasDetailDialog"
+          );
+
+          if (dialog?.open) {
+
+            dialog.close();
+
+          }
+
+          try {
+
+            this.cloudAdapter
+              ?.destroy?.();
+
+          } catch {
+
+            // 清理其他模块不影响退出操作
+
+          }
+
+          this.selected.clear();
+
+          this.records.clear();
+
+          this.pendingChanges.clear();
+
+          if (this.root.isConnected) {
+
+            this.root.remove();
+
+          }
+
+          this.page.classList.remove(
+            "pas-library"
+          );
+
+        }
+
+      }
+
+      /* ================================================================
+         22. 工作台自动挂载
+         ================================================================ */
+
+      let activeCenter = null;
+
+      let cloudFactory = null;
+
+      function synchronizeAssets() {
+
+        const state =
+          studio.getState();
+
+        const page =
+          document.getElementById(
+            "page-library"
+          );
+
+        const screen =
+          document.getElementById(
+            "studioScreen"
+          );
+
+        const visible =
+
+          screen &&
+
+          !screen.classList.contains(
+            "hidden"
+          );
+
+        if (
+
+          !state.authenticated ||
+
+          !state.user ||
+
+          !page ||
+
+          !visible
+
+        ) {
+
+          if (activeCenter) {
+
+            activeCenter.destroy();
+
+            activeCenter = null;
+
+          }
+
+          return;
+
+        }
+
+        if (
+
+          activeCenter &&
+
+          !activeCenter.disposed &&
+
+          activeCenter.page === page &&
+
+          activeCenter.root.isConnected &&
+
+          activeCenter.uid ===
+            String(state.user.uid)
+
+        ) {
+
+          return;
+
+        }
+
+        if (activeCenter) {
+
+          activeCenter.destroy();
+
+          activeCenter = null;
+
+        }
+
+        let mount =
+          page.querySelector(
+            "#pasAssetMount"
+          );
+
+        if (!mount) {
+
+          mount =
+            document.createElement(
+              "section"
+            );
+
+          mount.id =
+            "pasAssetMount";
+
+          mount.setAttribute(
+
+            "aria-label",
+
+            "个人资产中心"
+
+          );
+
+          /*
+           * 只在原有页面顶部追加资产中心。
+           * 不覆盖第7.1段创建的ptLibraryMount。
+           */
+
+          page.prepend(mount);
+
+        }
+
+        activeCenter =
+          new AssetCenter(
+            page,
+            mount
+          );
+
+        if (cloudFactory) {
+
+          activeCenter.attachCloudAdapter(
+
+            cloudFactory(
+              activeCenter
+            )
+
+          );
+
+        }
+
+        window.dispatchEvent(
+
+          new CustomEvent(
+
+            "pai:assets-mounted",
+
+            {
+
+              detail: {
+
+                uid: state.user.uid
+
+              }
+
+            }
+
+          )
+
+        );
+
+      }
+
+      const mount =
+        document.getElementById(
+          "studioMount"
+        );
+
+      const screen =
+        document.getElementById(
+          "studioScreen"
+        );
+
+      const observer =
+        new MutationObserver(
+          synchronizeAssets
+        );
+
+      if (mount) {
+
+        observer.observe(
+
+          mount,
+
+          {
+            childList: true
+          }
+
+        );
+
+      }
+
+      if (screen) {
+
+        observer.observe(
+
+          screen,
+
+          {
+
+            attributes: true,
+
+            attributeFilter: [
+              "class"
+            ]
+
+          }
+
+        );
+
+      }
+
+      /* ================================================================
+         23. 公共资产管理接口
+         ================================================================ */
+
+      window.ParallelAssets =
+        Object.freeze({
+
+          getWorkspace() {
+
+            return activeCenter?.isCurrent()
+
+              ? activeCenter
+
+              : null;
+
+          },
+
+          open(tab = "all") {
+
+            if (
+              !activeCenter?.isCurrent()
+            ) {
+              return;
+            }
+
+            studio.setActiveView(
+              "library"
+            );
+
+            activeCenter.switchTab(tab);
+
+          },
+
+          getRecords(type = "all") {
+
+            if (
+              !activeCenter?.isCurrent()
+            ) {
+              return [];
+            }
+
+            let items = Array.from(
+              activeCenter.records.values()
+            );
+
+            if (type !== "all") {
+
+              items = items.filter(
+
+                (item) =>
+                  item.type === type
+
+              );
+
+            }
+
+            return clone(items);
+
+          },
+
+          getStats() {
+
+            if (
+              !activeCenter?.isCurrent()
+            ) {
+              return null;
+            }
+
+            const items = Array.from(
+              activeCenter.records.values()
+            );
+
+            const count = (type) =>
+
+              items.filter(
+                (item) =>
+                  item.type === type
+              ).length;
+
+            return {
+
+              total:
+                items.length,
+
+              images:
+                count("image"),
+
+              conversations:
+                count("chat"),
+
+              reports:
+                count("parallel"),
+
+              favorites:
+
+                items.filter(
+                  (item) =>
+                    item.favorite
+                ).length,
+
+              ready:
+                activeCenter.ready,
+
+              storageAvailable:
+                activeCenter.storageAvailable,
+
+              cloudEnabled:
+                Boolean(
+                  activeCenter.cloudAdapter
+                )
+
+            };
+
+          },
+
+          exportBackup() {
+
+            activeCenter?.exportBackup(
+              false
+            );
+
+          },
+
+          registerCloudAdapter(factory) {
+
+            if (
+
+              typeof factory !==
+              "function"
+
+            ) {
+
+              throw new TypeError(
+                "云端适配器必须是函数。"
+              );
+
+            }
+
+            cloudFactory = factory;
+
+            if (
+
+              activeCenter?.isCurrent()
+
+            ) {
+
+              activeCenter.attachCloudAdapter(
+
+                factory(activeCenter)
+
+              );
+
+            }
+
+          }
+
+        });
+
+      synchronizeAssets();
+
+    })();
+  </script>
+
+  <!-- ================================================================
+       MODULE 06.1 + 06.2 END
+       PERSONAL ASSET CENTER
+       ================================================================ -->
+
+  <!-- NEXT_MODULE_INSERT_HERE -->
   <!-- ================================================================
        PARALLEL AI STUDIO V4
        MODULE 05.2 — PARALLEL EXECUTION ENGINE
