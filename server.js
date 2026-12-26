@@ -1423,6 +1423,195 @@ app.post(
     }
   }
 );
+const MAX_LIBRARY_BYTES = {
+  templates: 2 * 1024 * 1024,
+  assets: 8 * 1024 * 1024
+};
+
+const isRecord = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+const validLibraryId = (value) =>
+  typeof value === "string" && /^[A-Za-z0-9_-]{1,150}$/.test(value);
+
+const validLibraryText = (value, max) =>
+  typeof value === "string" && value.length <= max;
+
+function validLibrarySnapshot(scope, value) {
+  if (!isRecord(value) || value.version !== 1) return false;
+
+  if (scope === "templates") {
+    if (
+      !Array.isArray(value.templates) || value.templates.length > 300 ||
+      !Array.isArray(value.favorites) || value.favorites.length > 330 ||
+      !Array.isArray(value.usage) || value.usage.length > 330
+    ) return false;
+
+    const ids = new Set();
+
+    for (const item of value.templates) {
+      if (
+        !isRecord(item) ||
+        !validLibraryId(item.id) ||
+        item.id.startsWith("builtin-") ||
+        ids.has(item.id) ||
+        !["chat", "image", "parallel"].includes(item.category) ||
+        !validLibraryText(item.title, 100) || !item.title.trim() ||
+        !validLibraryText(item.content, 30000) || !item.content.trim()
+      ) return false;
+
+      ids.add(item.id);
+    }
+
+    return value.favorites.every(validLibraryId) &&
+      value.usage.every((item) =>
+        isRecord(item) &&
+        validLibraryId(item.id) &&
+        Number.isSafeInteger(item.count) &&
+        item.count >= 0
+      );
+  }
+
+  if (!Array.isArray(value.records) || value.records.length > 500) {
+    return false;
+  }
+
+  const keys = new Set();
+
+  return value.records.every((item) => {
+    if (
+      !isRecord(item) || !validLibraryId(item.id) ||
+      !["chat", "image", "parallel"].includes(item.type) ||
+      !validLibraryText(item.title, 180) ||
+      !isRecord(item.data) || item.data.id !== item.id
+    ) return false;
+
+    const key = `${item.type}:${item.id}`;
+    if (keys.has(key)) return false;
+    keys.add(key);
+
+    const data = item.data;
+
+    if (item.type === "chat") {
+      return validLibraryText(data.title, 200) &&
+        Array.isArray(data.messages) &&
+        data.messages.every((message) =>
+          isRecord(message) &&
+          ["user", "assistant"].includes(message.role) &&
+          validLibraryText(message.text, 1_000_000) &&
+          (message.images === undefined ||
+            (Array.isArray(message.images) &&
+              message.images.length <= 4 &&
+              message.images.every((image) =>
+                isRecord(image) && typeof image.url === "string"
+              )))
+        );
+    }
+
+    if (item.type === "parallel") {
+      return validLibraryText(data.question, 50_000) &&
+        Array.isArray(data.answers) &&
+        data.answers.length <= 5 &&
+        data.answers.every((answer) =>
+          isRecord(answer) && validLibraryText(answer.text, 1_000_000)
+        );
+    }
+
+    return typeof data.url === "string" &&
+      /^(https:\/\/|data:image\/(?:png|jpeg|webp);base64,)/i.test(data.url);
+  });
+}
+
+function emptyLibrary(scope) {
+  return scope === "templates"
+    ? { version: 1, revision: 0, templates: [], favorites: [], usage: [] }
+    : { version: 1, records: [] };
+}
+
+for (const scope of ["templates", "assets"]) {
+  const route = `/api/library/${scope}`;
+
+  app.get(route, requireAuth, apiRateLimit, async (req, res, next) => {
+    try {
+      const user = await getCurrentUser(req);
+      if (!user || user.status !== "active") {
+        return sendError(res, 401, "账户不可用", "ACCOUNT_INVALID");
+      }
+
+      const row = await LibrarySnapshot
+        .findById(`${user._id}:${scope}`)
+        .lean();
+
+      res.setHeader("Cache-Control", "no-store");
+      return res.json({
+        ok: true,
+        revision: row?.revision ?? 0,
+        library: row ? JSON.parse(row.json) : emptyLibrary(scope)
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.put(
+    route,
+    requireAuth,
+    apiRateLimit,
+    sameOriginGuard,
+    async (req, res, next) => {
+      try {
+        const user = await getCurrentUser(req);
+        if (!user || user.status !== "active") {
+          return sendError(res, 401, "账户不可用", "ACCOUNT_INVALID");
+        }
+
+        if (!req.is("application/json")) {
+          return sendError(res, 415, "只接受 JSON", "INVALID_CONTENT_TYPE");
+        }
+
+        const { expectedRevision, library } = req.body ?? {};
+        if (
+          !Number.isSafeInteger(expectedRevision) ||
+          expectedRevision < 0 ||
+          expectedRevision >= Number.MAX_SAFE_INTEGER ||
+          !validLibrarySnapshot(scope, library)
+        ) {
+          return sendError(res, 400, "同步数据格式无效", "INVALID_LIBRARY");
+        }
+
+        const json = JSON.stringify(library);
+        if (Buffer.byteLength(json, "utf8") > MAX_LIBRARY_BYTES[scope]) {
+          return sendError(res, 413, "云端快照超过大小上限", "LIBRARY_TOO_LARGE");
+        }
+
+        const _id = `${user._id}:${scope}`;
+        const conflict = () =>
+          sendError(res, 409, "云端版本已变化，请先核对云端数据", "LIBRARY_CONFLICT");
+
+        if (expectedRevision === 0) {
+          try {
+            await LibrarySnapshot.create({ _id, revision: 1, json });
+          } catch (error) {
+            if (error?.code === 11000) return conflict();
+            throw error;
+          }
+        } else {
+          const result = await LibrarySnapshot.updateOne(
+            { _id, revision: expectedRevision },
+            { $set: { json }, $inc: { revision: 1 } }
+          );
+
+          if (result.matchedCount !== 1) return conflict();
+        }
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ ok: true, revision: expectedRevision + 1 });
+      } catch (error) {
+        next(error);
+      }
+    }
+  );
+}
 
 /* =========================================================================
    静态网页
