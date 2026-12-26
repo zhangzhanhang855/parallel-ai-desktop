@@ -905,3 +905,15 @@ export default {
   SystemSetting,
   ApiTask
 };
+const librarySnapshotSchema = new Schema(
+  {
+    _id: { type: String, required: true },
+    revision: { type: Number, required: true },
+    json: { type: String, required: true }
+  },
+  { timestamps: true, versionKey: false }
+);
+
+export const LibrarySnapshot =
+  mongoose.models.LibrarySnapshot ||
+  mongoose.model("LibrarySnapshot", librarySnapshotSchema);
